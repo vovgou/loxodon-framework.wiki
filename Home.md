@@ -23,7 +23,6 @@ puppeteer:
 
 *Email: [yangpc.china@gmail.com](mailto:yangpc.china@gmail.com)*
 
-<meta name="google-site-verification" content="vDgkZ5Z3o0fnpSlBu0slOipPWHFLLKRZh-sjnc86N7Q" />
 
 <div style="page-break-after: always;"></div>
 
