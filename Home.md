@@ -9,209 +9,222 @@ puppeteer:
 ![](images/icon.png)
 # Loxodon Framework
 
-*MVVM Framework for Unity3D(C# & XLua)*
+*MVVM Framework for Unity (C# & XLua & ILRuntime)*
 
-*开发者 Clark*
+[(中文版)](Home_CN.md)
+
 *Version 2.0.0*
+
+*Developed by Clark*
+
+*Chinese Manual by Clark; and translated by Tien Nguyen and Xu Rongfeng*
+
+*This is a preliminary translated manual according Chinese version, which may includes translation or express errors, if any divergences Chinese shall prevail. You are welcome to join us to provide any supports.*
+
+*Email: [yangpc.china@gmail.com](mailto:yangpc.china@gmail.com)*
 
 <div style="page-break-after: always;"></div>
 
-目录
----
+## Table of Contents
 
 <!-- @import "[TOC]" {cmd="toc" depthFrom=2 depthTo=6 orderedList=false} -->
 <!-- code_chunk_output -->
 
-- [概述](#概述)
-- [安装](#安装)
-  - [1.x.x版本升级到2.0注意事项](#1xx版本升级到20注意事项)
-  - [使用 OpenUPM 安装(推荐)](#使用-openupm-安装推荐)
-  - [修改Packages/manifest.json文件安装](#修改packagesmanifestjson文件安装)
-  - [通过git URL安装](#通过git-url安装)
-  - [通过 *.unitypackage 文件安装](#通过-unitypackage-文件安装)
-  - [导入示例](#导入示例)
-- [官方插件（可选）](#官方插件可选)
-- [Lua插件安装（可选）](#lua插件安装可选)
-  - [安装XLua](#安装xlua)
-  - [导入Lua插件](#导入lua插件)
-  - [导入示例](#导入示例-1)
-- [快速入门](#快速入门)
-  - [C# 示例](#c-示例)
-  - [Lua 示例](#lua-示例)
-- [功能介绍](#功能介绍)
-  - [上下文（Context）](#上下文context)
-    - [应用上下文（ApplicationContext）](#应用上下文applicationcontext)
-    - [玩家上下文（PlayerContext）](#玩家上下文playercontext)
-    - [其它上下文（Context）](#其它上下文context)
-  - [服务容器](#服务容器)
-    - [服务注册器(IServiceRegistry)](#服务注册器iserviceregistry)
-    - [服务定位器(IServiceLocator)](#服务定位器iservicelocator)
-    - [服务Bundle(IServiceBundle)](#服务bundleiservicebundle)
-  - [应用配置（Preference）](#应用配置preference)
-  - [配置文件（Properties文件）](#配置文件properties文件)
-    - [支持的数值类型](#支持的数值类型)
-    - [数组分隔符](#数组分隔符)
-    - [配置文件的组合](#配置文件的组合)
-    - [配置文件的子集](#配置文件的子集)
-    - [配置文件示例](#配置文件示例)
-  - [国际化和本地化](#国际化和本地化)
-    - [目录结构](#目录结构)
-    - [配置文件的格式](#配置文件的格式)
-    - [XML特殊字符](#xml特殊字符)
-    - [XML支持的数值类型](#xml支持的数值类型)
-    - [生成C#脚本](#生成c脚本)
-    - [本地化视图组件](#本地化视图组件)
-    - [本地化数据绑定器(LocalizedDataBinder)](#本地化数据绑定器localizeddatabinder)
-    - [数据提供器(IDataProvider)](#数据提供器idataprovider)
-    - [获得设备的当前语言](#获得设备的当前语言)
-    - [使用示例](#使用示例)
-    - [支持CSV格式的本地化插件](#支持csv格式的本地化插件)
-  - [日志系统](#日志系统)
-  - [StreamingAssets目录文件读取（Android）](#streamingassets目录文件读取android)
-  - [线程/协程异步结果和异步任务](#线程协程异步结果和异步任务)
+- [Table of Contents](#table-of-contents)
+- [Overview](#overview)
+- [Installation](#installation)
+  - [Install via OpenUPM (recommended)](#install-via-openupm-recommended)
+  - [Install via modified Packages/manifest.json](#install-via-modified-packagesmanifestjson)
+  - [Install via git URL](#install-via-git-url)
+  - [Install via *.unitypackage file](#install-via-unitypackage-file)
+  - [Import example](#import-example)
+- [Official Plugin(optional)](#official-pluginoptional)
+- [Lua plugin installation (optional)](#lua-plugin-installation-optional)
+  - [XLua Installation](#xlua-installation)
+  - [Import Lua plugin](#import-lua-plugin)
+  - [Import the examples](#import-the-examples)
+- [Quick start](#quick-start)
+  - [C# example](#c-example)
+  - [Lua example](#lua-example)
+- [Features Introduction](#features-introduction)
+  - [Context](#context)
+    - [Application Context](#application-context)
+    - [Player Context](#player-context)
+    - [Other Contexts](#other-contexts)
+  - [Service Container](#service-container)
+    - [Service Registry(IServiceRegistry)](#service-registryiserviceregistry)
+    - [Service Locator(IServiceLocator)](#service-locatoriservicelocator)
+    - [Service Bundle(IServiceBundle)](#service-bundleiservicebundle)
+  - [Application configuration(Preference)](#application-configurationpreference)
+  - [Configuration(Properties File)](#configurationproperties-file)
+    - [Supported Data Types](#supported-data-types)
+    - [Array Delimiter](#array-delimiter)
+    - [Configuration File Combine](#configuration-file-combine)
+    - [A subset of Configuration File](#a-subset-of-configuration-file)
+    - [Example of Configuration File](#example-of-configuration-file)
+  - [Internationalization and localization](#internationalization-and-localization)
+    - [Directory Structure](#directory-structure)
+    - [Format of the configuration file](#format-of-the-configuration-file)
+    - [XML special characters](#xml-special-characters)
+    - [Numeric types supported by XML](#numeric-types-supported-by-xml)
+    - [Generate C# Code](#generate-c-code)
+    - [Localized view components](#localized-view-components)
+    - [Localization Data Binder(LocalizedDataBinder)](#localization-data-binderlocalizeddatabinder)
+    - [Data provider(IDataProvider)](#data-provideridataprovider)
+    - [Get the device's current language](#get-the-devices-current-language)
+    - [Usage example](#usage-example)
+    - [Localization plugin supporting CSV format](#localization-plugin-supporting-csv-format)
+  - [Logging system](#logging-system)
+  - [StreamingAssets dirctory file reading (Android)](#streamingassets-dirctory-file-reading-android)
+  - [Thread/Coroutine asynchronous results and asynchronous tasks](#threadcoroutine-asynchronous-results-and-asynchronous-tasks)
     - [AsyncResult](#asyncresult)
     - [ProgressResult](#progressresult)
     - [AsyncTask](#asynctask)
     - [ProgressTask](#progresstask)
     - [CoroutineTask](#coroutinetask)
   - [Async & Await](#async-await)
-    - [C# 的 async & await](#c-的-async-await)
-    - [Task转Unity协程](#task转unity协程)
-    - [Lua的async & await](#lua的async-await)
-    - [C# 调用Lua的async函数](#c-调用lua的async函数)
-    - [Lua的try / catch / finally](#lua的try-catch-finally)
-  - [线程/协程执行器](#线程协程执行器)
-    - [执行器(Executors)](#执行器executors)
-    - [定时任务执行器(IScheduledExecutor)](#定时任务执行器ischeduledexecutor)
-    - [可拦截的迭代器(InterceptableEnumerator)](#可拦截的迭代器interceptableenumerator)
-  - [消息系统(Messenger)](#消息系统messenger)
-  - [可观察的对象(Observables)](#可观察的对象observables)
-  - [数据绑定(Databinding)](#数据绑定databinding)
-    - [数据绑定示例](#数据绑定示例)
-    - [绑定模式](#绑定模式)
-    - [类型转换器(IConverter)](#类型转换器iconverter)
-    - [绑定类型](#绑定类型)
+    - [async & await in C#](#async-await-in-c)
+    - [Coroutine from Task to Unity](#coroutine-from-task-to-unity)
+    - [async & await in Lua](#async-await-in-lua)
+    - [C\# call async function of Lua](#c-call-async-function-of-lua)
+    - [try/catch/finally of Lua](#trycatchfinally-of-lua)
+  - [Thread/Coroutine Executor](#threadcoroutine-executor)
+    - [Executors](#executors)
+    - [Scheduled Task Executor(IScheduledExecutor)](#scheduled-task-executorischeduledexecutor)
+    - [Interceptable Enumerator(InterceptableEnumerator)](#interceptable-enumeratorinterceptableenumerator)
+  - [Message System(Messenger)](#message-systemmessenger)
+  - [Observables](#observables)
+  - [Databinding](#databinding)
+    - [Data binding example](#data-binding-example)
+    - [Binding mode](#binding-mode)
+    - [Type converter(IConverter)](#type-convertericonverter)
+    - [Binding type](#binding-type)
     - [Command Parameter](#command-parameter)
     - [Scope Key](#scope-key)
-    - [绑定的生命周期](#绑定的生命周期)
-    - [注册属性和域的访问器](#注册属性和域的访问器)
-  - [UI框架](#ui框架)
-    - [动态变量集(Variables)](#动态变量集variables)
-    - [UI视图定位器(IUIViewLocator)](#ui视图定位器iuiviewlocator)
-    - [UI视图动画(Animations)](#ui视图动画animations)
-    - [UI控件](#ui控件)
-    - [视图、窗口和窗口管理器](#视图-窗口和窗口管理器)
-    - [交互请求(InteractionRequest)](#交互请求interactionrequest)
-    - [交互行为(InteractionAction)](#交互行为interactionaction)
-    - [集合与列表视图的绑定](#集合与列表视图的绑定)
-    - [数据绑定与异步加载精灵](#数据绑定与异步加载精灵)
+    - [Binding life cycle](#binding-life-cycle)
+    - [Accessors for properties and fields](#accessors-for-properties-and-fields)
+  - [UI framework](#ui-framework)
+    - [Variables](#variables)
+    - [UI view locator (IUIViewLocator)](#ui-view-locator-iuiviewlocator)
+    - [Animations](#animations)
+    - [UI controls](#ui-controls)
+    - [Views, windows, and window managers](#views-windows-and-window-managers)
+    - [Interaction Request](#interaction-request)
+    - [Interaction Action](#interaction-action)
+    - [Collection and list view binding](#collection-and-list-view-binding)
+    - [Data binding and asynchronous loading sprites](#data-binding-and-asynchronous-loading-sprites)
 - [Lua](#lua)
-  - [模块与继承](#模块与继承)
-  - [Lua的ObserableObject](#lua的obserableobject)
-  - [Lua中使用Unity的协程](#lua中使用unity的协程)
-  - [Lua中使用日志系统](#lua中使用日志系统)
-  - [Lua 预编译工具](#lua-预编译工具)
-    - [Lua加载器](#lua加载器)
-    - [示例](#示例)
-    - [扩展其他加密方式](#扩展其他加密方式)
-- [分层架构](#分层架构)
-  - [表现层(View)](#表现层view)
-  - [应用层(Service)](#应用层service)
-  - [领域层(Domain Model)](#领域层domain-model)
-  - [基础层(Infrastructure)](#基础层infrastructure)
-- [联系方式](#联系方式)
+  - [Modules and inheritance](#modules-and-inheritance)
+  - [Lua's ObserableObject](#luas-obserableobject)
+  - [Coroutines in Lua using Unity](#coroutines-in-lua-using-unity)
+  - [Using the logging system in Lua](#using-the-logging-system-in-lua)
+  - [Lua precompiled tools](#lua-precompiled-tools)
+    - [Lua loader](#lua-loader)
+    - [Example](#example)
+    - [Expand other encryption way](#expand-other-encryption-way)
+- [Layered architecture](#layered-architecture)
+  - [View](#view)
+  - [Application layer (Service)](#application-layer-service)
+  - [Domain Model](#domain-model)
+  - [Infrastructure](#infrastructure)
+- [Contact information](#contact-information)
 
 <!-- /code_chunk_output -->
 <div style="page-break-after: always;"></div>
 
+## Overview
 
-## 概述
+**Requires Unity 2018.4 or later**
 
-**要求Unity 2018.4 或者更高版本**
+LoxodonFramework is a light Model-View-ViewModel framework（MVVM）. It is specially designed for Unity3D game development and refers to the MVVM design of WPF and Android. It provides several basic components, such as data binding of View and ViewModel, localization, a light service container, configuration component, thread component, application context and player context, asynchronous thread and coroutine task components etc. It also provides a framework for UI views. All code is designed based on the concept of object-oriented and interface-oriented, and almost all functions can be customized. In addition, performance optimization has been performed in the data binding part. It provides binding method on the JIT supported platform and reflecting method as default on the JIT unsupported platform, but it can be optimized by injecting the delegate function.
 
-LoxodonFramework是一个轻量级的MVVM(Model-View-ViewModel)框架，它是专门为Unity3D游戏开发设计的，参考了WPF和Android的MVVM设计，它提供了视图和视图模型的数据绑定、本地化、一个简单的服务容器、配置文件组件、线程工具组件、应用上下文和玩家上下文，异步线程和协程的任务组件等基本组件，同时还提供了一个UI视图的框架。所有代码都基于面向对象面向接口的思路设计，几乎所有功能都可以自定义。而且在数据绑定部分进行了性能优化，在支持JIT的平台上使用的是委托的方式绑定，在不支持JIT的平台，默认使用的是反射，但是可以通过注入委托函数的方式来优化！
+LoxodonFramework is developed through C# language, and also supports XLua development. Using Lua develop game project provides hot update after install the XLua plugin.
 
-本框架使用C#语言开发，同时也支持使用XLua来开发，XLua插件是一个可选项，如果项目需要热更新，那么只要安装了XLua插件，则可以完全使用Lua来开发游戏。
+This plugin is compatible with MacOSX, Windows, Linux, UWP, WebGL, IOS and Android etc. It's a completely open source plugin.
 
-这个插件兼容 MacOSX,Windows,Linux,UWP,WebGL,IOS and Android等等，并且完全开源。
-
-**已测试的平台：**  
+**Tested platforms：**  
 
 - **PC/Mac/Linux**  (.Net4.x; .Net Standard 2.0; IL2CPP)  
 - **IOS**  (.Net4.x; .Net Standard 2.0; IL2CPP)  
 - **Android**  (.Net4.x; .Net Standard 2.0; IL2CPP)  
-- **UWP(window10)** (.Net4.x; .Net Standard 2.0; IL2CPP)
-- **WebGL**  (.Net4.x; .Net Standard 2.0; IL2CPP)
+- **UWP(window10)** (.Net4.x; .Net Standard 2.0; IL2CPP)  
+- **WebGL**(.Net4.x;.Net Standard 2.0; IL2CPP)
 
-**关键特性**
+**Key features**
 
-- 支持多平台，高扩展性，面向接口开发;
-- 支持UGUI和FairyGUI;
-- 支持XLua，可以完全使用Lua脚本开发（可选）;  
-- 支持async&await (C#和Lua都支持);
-- Lua支持了try&catch&finally;
-- 支持线程和协程的异步结果和异步任务，采用Future/Promise设计模式;
-- 提供了多线程组件，线程切换组件和定时执行器;
-- 提供了一个消息系统，支持订阅和发布;
-- 提供可加密的配置文件，支持对象存取，可自定义类型转换器，扩展功能;
-- 提供了本地化支持，与Android的本地化类似，支持基本数据类型、数组、和U3D的一些值类型;
-- 支持全局上下文和玩家上下文;
-- 提供了一个服务容器，支持注册和注销服务;
-- 提供了AlertDialog、Loading、Toast等通用UI控件，支持自定义外观;
-- 提供了UI视图的控制和管理功能；
-- 提供数据绑定功能:
-    - Field绑定，只支持OneTime的模式，因无法支持改变通知;
-    - 属性绑定，支持TwoWay双向绑定，值修改自动通知;
-    - 普通字典、列表绑定，不支持改变通知;
-    - 支持C#事件绑定;
-    - 支持Unity3D的EventBase事件绑定;
-    - 支持静态类的属性和Field的绑定;
-    - 支持方法绑定（包括静态方法）;
-    - 支持命令绑定，通过命令绑定可以方便控制按钮的有效无效状态;
-    - 支持可观察属性、字典、列表的绑定，支持改变通知，视图模型修改自动更改UI显示;
-    - 支持表达式的绑定;
-    - 支持交互请求和交互行为的绑定;
-    - 支持类型转换器，可以将图片名称转换为图集中的Sprite;
-    - 可以自定义扩展更多的绑定类型;
+- Supports multiple platforms, high scalability, and interface-oriented development;
+- Supports UGUI and FaiyGUI;
+- Supports XLua, develops using Lua scripts completely(optional);
+- Supports async & await by both C# and Lua;
+- Supports try & catch & finally by Lua;
+- Supports asynchronous results and asynchronous tasks of threads and coroutines, adopting Future/Promise design model;
+- Provides multi-threaded components, thread switching components and timer executors;
+- Provides a messaging system that supports subscription and publishing;
+- Provides encrypted configuration files, supports object access, custom type converters, and extended functions;
+- Provides localization support, similar to Android's localization, supporting basic data types, arrays, and some value types of U3D;
+- Supports global context and player context;
+- Provides a service container to support registration and de-registration services;
+- Provides universal UI controls such as AlertDialog, Loading, Toast, and supports custom appearance;
+- Provides UI view control and management functions;
+- Provides data binding function:
+    - Field binding, only supports OneTime mode, as it cannot support change notification;
+    - Property binding, support Two-Way binding, automatic notification at value modification;
+    - Common dictionary, list binding, does not support change notification;
+    - Supports C# event binding;
+    - Supports Unity3D EventBase binding;
+    - Supports binding of static class properties and Field;
+    - Supports method binding (including static methods);
+    - Supports command binding, which can conveniently control the effective and invalid state of the button through command binding;
+    - Supports binding of observable attributes, dictionaries, and lists; supports change notifications; and UI display can change automatically after view model change;
+    - Supports expression binding;
+    - Supports binding of interactive requests and behaviors;
+    - Supports type converter, you can convert the picture name to Sprite in the atlas;
+    - You can customize and extend more binding types;
 
-## 安装
+## Installation
 
-自Loxodon.Framework 2.0版本开始，保留了原有的 .unitypackage包发布方式，同时添加了UPM发布方式，此版本要求Unity 2018.4.2及以上版本，框架的目录结构和API都进行了一些调整，同时引入了async/await、Task等新特性，升级前请先查看下文的升级注意事项。
+Loxodon.Framework keeps the orginal .unitypackage installation method since version 2.0, and add UPM installation method which requires Unity 2018.4.2 or later. New version also do some adjustments about Framework catalog structure and API, at the same time, import some new feature such as async/await/task etc. Please refer to below notes before updating.
 
-**安装注意：在中国区下载的Unity版本屏蔽了第三方仓库，会导致UPM包安装失败，咨询了Unity中国相关人员说是马上会放开，如果UPM方式安装失败请使用.unitypackage文件安装或者使用非中国区的Unity版本**
+Installation notes: The third part warehouse is blocked by Unity which downloads from China zone, that shall get UPM installation fault. Unity China responses that it will be opened ASAP. Please adapt .unitypackage installation method while UPM installation fault, or use Unity which downloads from other zone.
 
-### 1.x.x版本升级到2.0注意事项
+**Notes for updating from 1.x.x to 2.0**
 
-**从1.x.x版本升级到2.0版本前，请先删除老版本的所有文件，按下面的安装步骤安装新版本。2.0版本的教程和示例代码默认不会自动导入，如需要请手动导入到项目中。**
+Please remove all existing files before updating from 1.x.x to 2.0, and follow the below sequence to install the new version. Tutouial and example can't be imported automatically, you can manually import them while it's necessary to you.
 
-**Loxodon.Framework.XLua和Loxodon.Framework.Bundle因为依赖问题仍然使用传统方式发布**
+**Loxodon.Framework.XLua** and **Loxodon.Framework.Bundle** are still released through the traditional method.
 
-**不兼容的改变：**
-- **修改了IUIViewLocator接口以及实现，如果继承了此接口的自定义实现需要调整。**
-- **修改了本地化模块的IDataProvider接口及实现，如果没有自定义类，不会有影响。**
-- **IAsyncTask和IProgressTask有用到多线程,在WebGL平台不支持，2.0版本后建议不再使用，框架中用到了它们的地方都改为IAsyncResult和IProgressResult。**
-- **新的API使用了async/await和Task，不再支持 .net 2.0**
-- **修改了Window、WindowManager等几个类的函数，改IAsyncTask为IAsyncResult**
+**Incompatible modification:**
 
-### 使用 OpenUPM 安装(推荐)
+* Modified IUIViewLocator interface and implementation, please adjust it while  inherite it's custom implementation.
+* Modified IDataProvider interface and implementation of the localization module. If there is no custom class, it will not be affected.
+* Multi-threading is provided in IAsyncTask and IProgressTask, but it's not supported in WebGL platform. It is not recommended to use them after version 2.0. They are changed to IAsyncResult and IProgressResult in new framework.
+* Async/Await and Task are provided in the new API, and no longer supports.NET 2.0.
+* Modified the function of Window, WindowManager and other classes, changed IAsyncTask to IAsyncResult.
 
-[OpenUPM](https://openupm.com/) 是一个开源的UPM包仓库，它支持发布第三方的UPM包，它能够自动管理包的依赖关系，推荐使用它安装本框架.
 
-通过openupm命令安装包,要求[nodejs](https://nodejs.org/en/download/) and openupm-cli客户端的支持，如果没有安装请先安装nodejs和open-cli。
+### Install via OpenUPM (recommended)
 
-    # 使用npm命令安装openupm-cli，如果已经安装请忽略.
-    npm install -g openupm-cli
+[OpenUPM](https://openupm.com/) is a open-source UPM package warehouse，which supports the third-party UPM package and manage dependencies automatically. It is recommended to adapt it as installation method.
 
-    #切换当前目录到项目的根目录
-    cd F:/workspace/New Unity Project
+Requires [nodejs](https://nodejs.org/en/download/) and openupm-cli client through openupm method, please install them firstly.
 
-    #安装 loxodon-framework
-    openupm add com.vovgou.loxodon-framework
+```
+#Install openupm-cli,please ignore if it is already installed.
+npm install -g openupm-cli
 
-### 修改Packages/manifest.json文件安装
+#Go to the root directory of your project
+cd F:/workspace/New Unity Project
 
-通过修改manifest.json文件安装，不需要安装nodejs和openupm-cli客户端。在Unity项目根目录下找到Packages/manifest.json文件，在文件的scopedRegistries（没有可以自己添加）节点下添加第三方仓库package.openupm.com的配置，同时在dependencies节点下添加com.vovgou.loxodon-framework的配置，保存后切换到Unity窗口即可完成安装。
+#Install loxodon-framework
+openupm add com.vovgou.loxodon-framework
+```
 
+### Install via modified Packages/manifest.json
+
+Modify the Packages/manifest.json file in your project, nodejs and openm-cli clients are not required.
+Find Packages/manifest.json file in your project root folder，add the third-party repository "package.openupm.com" configuration in "scopeRegistries" node and add "com.vovgou.loxodon-framework" in "dependencies" node. Save and switch to Unity window, then complete installation.
+
+````
     {
       "dependencies": {
         ...
@@ -229,126 +242,129 @@ LoxodonFramework是一个轻量级的MVVM(Model-View-ViewModel)框架，它是�
         }
       ]
     }
+````
 
+### Install via git URL
 
-### 通过git URL安装
+Unity provides git URL installation method for version 2019.3.4f1 or later.
 
-Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https://github.com/vovgou/loxodon-framework.git?path=Loxodon.Framework/Assets/LoxodonFramework 地址到UPM管理器，耐性等待一段时间，下载完成后即安装成功。
+Add [https://github.com/vovgou/loxodon-framework.git?path=Loxodon.Framework/Assets/LoxodonFramework](https://github.com/vovgou/loxodon-framework.git?path=Loxodon.Framework/Assets/LoxodonFramework) to UPM manager as below picture, installation will be completed after waiting a moment.
 
 ![](images/install_via_git.png)
 
-### 通过 *.unitypackage 文件安装
+### Install via *.unitypackage file
 
-从以下地址下载 [Loxodon.Framework2.x.x.unitypackage](https://github.com/vovgou/loxodon-framework/releases) 后,导入到你的项目中即完成安装.
+Download [Loxodon.Framework2.x.x.unitypackage](https://github.com/vovgou/loxodon-framework/releases) and import it into your project.
 
 - [AssetStore](https://assetstore.unity.com/packages/tools/gui/loxodon-framework-77446)
 - [Releases](https://github.com/vovgou/loxodon-framework/releases)
 
 
-### 导入示例
+### Import example
 
- - Unity 2019 及以上版本可以通过Package Manager导入示例
+* Import example by Package Manager for Untiy 2019 or later. Click "Import into Project" button and import example in Package Manager.
 
-   打开包管理器，找到Import into project 按钮点击，导入示例到项目中。
+* For Unity 2018, you can find Examples.unitypackage and Tutorials.unitypackage in folder Packages/Loxodon Framework/Package Resources/, then double-click to import example.
 
-   ![](docs/images/install_examples.png)
+<div style="page-break-after: always;"></div>
 
- - Unity 2018 版本导入示例
+## Official Plugin(optional)
 
-   在Packages/Loxodon Framework/Package Resources/ 目录中找到Examples.unitypackage和Tutorials.unitypackage，双击导入到项目。
+- [Loxodon Framework XLua](https://github.com/vovgou/loxodon-framework.git?path=Loxodon.Framework.XLua)
 
-## 官方插件（可选）
+	XLua plugin in Loxodon.Framework is a Lua MVVM framework, which supports mixed programming by Lua and C# in entire game. See the next chapter for installation steps or refer the documents in [Loxodon.Framework.XLua](https://github.com/vovgou/loxodon-framework.git?path=Loxodon.Framework.XLua).
 
-- [Loxodon Framework XLua](https://github.com/vovgou/loxodon-framework?path=Loxodon.Framework.XLua)
 
-    Loxodon.Framework框架的XLua插件，它是一个lua的MVVM框架，支持lua和c#混合编程或者也可以完全使用lua来编写您的整个游戏。安装步骤详见下一章节或者查看[Loxodon.Framework.XLua的文档](https://github.com/vovgou/loxodon-framework?path=Loxodon.Framework.XLua)    
+- [Loxodon Framework Localization For CSV](https://github.com/vovgou/loxodon-framework.git?path=Loxodon.Framework.LocalizationsForCsv)
 
-- [Loxodon Framework Localization For CSV](https://github.com/vovgou/loxodon-framework?path=Loxodon.Framework.LocalizationsForCsv)
-
-    支持本地化文件格式为csv文件格式，要求 Unity2018.4 以上版本.
+	Support localization file as csv file, requires Unity2018.4 or later.  
 
 - [Loxodon Framework Bundle](http://u3d.as/NkT)
 
-    Loxodon.Framework.Bundle 是AssetBundle加载和管理的工具，也是一个AssetBundle资源冗余分析工具。它能够自动管理AssetBundle之间复杂的依赖关系，它通过引用计数来维护AssetBundle之间的依赖。你既可以预加载一个AssetBundle，自己管理它的释放，也可以直接通过异步的资源加载函数直接加载资源，资源加载函数会自动去查找资源所在的AB包，自动加载AB，使用完后又会自动释放AB。 它还支持弱缓存，如果对象模板已经在缓存中，则不需要重新去打开AB。它支持多种加载方式，WWW加载，UnityWebRequest加载，File方式的加载等等（在Unity5.6以上版本，请不要使用WWW加载器，它会产生内存峰值）。它提供了一个AssetBundle的打包界面，支持加密AB包（只建议加密敏感资源，因为会影响性能）。同时它也绕开了Unity3D早期版本的一些bug，比如多个协程并发加载同一个资源，在android系统会出错。它的冗余分析是通过解包AssetBundle进行的，这比在编辑器模式下分析的冗余更准确。
+	Loxodon.Framework.Bundle is a tool for loading and managing AssetBundle, as well as an asset redundancy analysis tool for AssetBundle. It can automatically manage complex dependencies between AssetBundles, and it maintains dependencies between AssetBundles through reference counting. You can either pre-load an AssetBundle and manage its release yourself, or you can directly load the resource directly through the asynchronous resource loading function. The resource loading function will automatically find the AB package where the resource is located, automatically load AB, and automatically use it after use. Release AB. It also supports weak caching. If the object template is already in the cache, there is no need to reopen AB. It supports multiple loading methods, WWW loading, UnityWebRequest loading, File loading, etc. (on Unity 5.6 and above, please do not use WWW loader, it will produce memory spikes). It provides a package interface for AssetBundle and supports encrypted AB packages (only sensitive resources are recommended to be encrypted because it will affect performance). At the same time, it also bypasses some bugs in earlier versions of Unity3D, such as multiple coroutines loading the same resource concurrently, which will cause errors in the android system. Its redundancy analysis is performed by unpacking the AssetBundle, which is more accurate than analyzing the redundancy in editor mode.
 
     ![](images/bundle.png)
 
 - [Loxodon Framework FairyGUI](https://github.com/vovgou/loxodon-framework?path=Loxodon.Framework.FairyGUI)
 
-    框架已支持FairyGUI控件的数据绑定，请下载FairyGUI-unity和Loxodon Framework FairyGUI，并导入项目中。
+	The framework already supports data binding for FairyGUI controls. Please download FairyGUI-unity and Loxodon Framework FairyGUI, then import them into your project.
 
-    **下载：**
-    [FairyGUI-unity](https://github.com/fairygui/FairyGUI-unity)
-    [Loxodon Framework FairyGUI](https://github.com/vovgou/loxodon-framework/releases)  
+	Download them from below address.
+
+	* [FairyGUI-unity](https://github.com/fairygui/FairyGUI-unity)
+
+	* [Loxodon Framework FairyGUI](https://github.com/vovgou/loxodon-framework/releases)
 
 - [Loxodon Framework Log4Net](https://github.com/vovgou/loxodon-framework?path=Loxodon.Framework.Log4Net)
 
-    支持使用Log4Net在Unity中打印日志的插件，支持在局域网中远程调试。
+	Plug-in for printing logs in Unity using Log4Net, and support remote debugging in LAN.
 
     ![](images/log4net.png)
 
 - [Loxodon Framework Obfuscation](https://github.com/vovgou/loxodon-framework?path=Loxodon.Framework.Obfuscation)
 
-    数据类型内存混淆插件，支持ObfuscatedByte，ObfuscatedShort，ObfuscatedInt,ObfuscatedLong,ObfuscatedFloat,ObfuscatedDouble类型，防止内存修改器修改游戏数值，支持数值类型的所有运算符，与byte、short、int、long、float、double类型之间可以自动转换，使用时替换对应的数值类型即可。
-    Float和Double类型混淆时转为int和long类型进行与或运算，确保不会丢失精度，类型转换时使用unsafe代码，兼顾转换性能。
+	It's a data type and memory confused plug-in; supports ObfuscatedByte, ObfuscatedShort, ObfuscatedInt, ObfuscatedLong, ObfuscatedFloat, ObfuscatedDouble; prevents memory modifier to modify game data; supports all calculation operators; byte, short, int, long, float, double can automatic conversion between types during using.
 
-    **注意：要求Unity2018以上版本，请开启"Allow unsafe Code"**
+	Float and Double are confused and converted to Int and Long to do and/or calculation, make sure not lose precision. Using unsafe code for type converting, concerns over performance.
 
-    ![](docs/images/obfuscation_unsafe.png)
+	**Note: Please enable "Allow unsafe code" for Unity 2018 or later. example as below.**
 
-    **使用示例：**
+	    ObfuscatedInt length = 200;
+	    ObfuscatedFloat scale = 20.5f;
+	    int offset = 30;
 
-       ObfuscatedInt  length = 200;
-       ObfuscatedFloat scale = 20.5f;
-       int offset = 30;
-
-       float value = (length * scale) + offset;
-
+	    float value = (length * scale) + offset;
 
 - [Loxodon Framework Addressable](https://github.com/vovgou/loxodon-framework?path=Loxodon.Framework.Addressable)
 
-    有关Addressable Asset System功能的扩展与支持。
+	It's function extend and support for Addressable Asset System.
 
+<div style="page-break-after: always;"></div>
 
-## Lua插件安装（可选）
+## Lua plugin installation (optional)
 
-在本框架中，对于Lua语言的支持是通过插件扩展的方式来支持，它依赖腾讯的XLua项目和Loxodon.Framework框架，从Github下载[Loxodon.Framework.XLua.unitypackage](https://github.com/vovgou/loxodon-framework/releases)，导入你的项目。它是可选的，只有需要热更新并且使用Lua语言开发的项目才需要安装它。具体安装步骤如下。
+In this framework, Lua language is supported by plug-in extensions. It relies on Tencent's XLua project and the Loxodon.Framework plugin. You can download [Loxodon.Framework.XLua.unitypackage](https://github.com/vovgou/loxodon-framework/releases) from Github, and import into your project. It is optional and only needs to be installed for projects that need hot update and are developed in Lua language. The specific installation steps are as follows.
 
-### 安装XLua
-从Xlua的Github仓库下载最新版的XLua，可以使用源码版本Source code.zip或者xlua_v2.x.xx.zip版本（建议使用xlua_v2.x.xx.zip版本，避免和XLua示例类名冲突）。请将下载好的xlua解压缩，拷贝到当前项目中。
+### XLua Installation
 
-**注意：XLua在Unity2018有兼容性问题，在编辑器模式下，请使用.Net3.5 或者 .Net4.x 不要使用.Net Standard2.0,否则会出错，如果想使用.Net Standard2.0 请参考xlua的FAQ解决兼容性问题。**
+Download the latest version of XLua from the Xlua Github repository, you can use the source code "Source code.zip" or xlua_v2.x.xx.zip version (xlua_v2.x.xx.zip version is recommended to avoid conflicts with XLua example class names). Please unzip the downloaded xlua and copy it into the current project.
+
+**Note: XLua has compatibility issues in Unity2018. In editor mode, please use .Net3.5 or .Net4.x. Do not use .Net Standard2.0, otherwise errors will occur. If you want to use .Net Standard2.0, please refer to xlua The FAQ addresses compatibility issues.**
 
 [XLua FAQ](https://github.com/Tencent/xLua/blob/master/Assets/XLua/Doc/faq.md)
 
-[XLua下载](https://github.com/Tencent/xLua/releases "xlua")
+[XLua Download](https://github.com/Tencent/xLua/releases "xlua")
 
-![](images/xlua_2.1.15.png)
+![](images/xlua_2.1.14.png)
 
-### 导入Lua插件
-从Github下载[Loxodon.Framework.XLua.unitypackage](https://github.com/vovgou/loxodon-framework/releases)文件，双击导入项目。
+### Import Lua plugin
 
-如果出现编译错误，请检查是否导入了XLua的Examples目录，这个目录下的InvokeLua.cs文件定义了PropertyChangedEventArgs类，因没有使用命名空间，会导致类名冲突，请删除XLua目录下的Examples文件夹或者给InvokeLua.cs文件中的PropertyChangedEventArgs类添加上命名空间。
+Download [Loxodon.Framework.XLua.unitypackage](https://github.com/vovgou/loxodon-framework/releases) from github and import it into your Unity project.
 
-### 导入示例
-在文件夹LoxodonFramework/XLua/PackageResources/目录下找到Examples.unitypackage 文件，双击导入项目。
+If there is a compilation error, please check whether the XLua Examples directory is imported. The InvokeLua.cs file in this directory defines the PropertyChangedEventArgs class. Because namespace is NOT used, class names will conflict. Please delete the Examples folder in the XLua directory or Add a namespace to the PropertyChangedEventArgs class in the InvokeLua.cs file.
 
-## 快速入门
+### Import the examples
 
-创建一个视图，左侧显示一个账号信息，右侧是一个表单，通过提交按钮可以修改左侧的账号信息，现在我们通过框架的视图和数据绑定功能来演示我们是如何做的。界面如下图：
+Find Examples.unitypackage file in the "LoxodonFramework/XLua/Package Resources/" folder and import it into the project.
+
+<div style="page-break-after: always;"></div>
+
+## Quick start
+
+Create a view which displays account information on the left and a form on the right. You can modify the account information on the left through the submit button. Now we will demonstrate how to do it through the frame view and data binding functions. The view is as follows:
 
 ![](images/DatabindingExample_01.png)
 
-### C# 示例
+### C# example
 
-在一个UI视图的根对象上添加视图脚本组件DatabindingExample，并且将UI控件赋值到对应的属性上,这个示例中属性都是通过C#硬编码来定义的，当然你也可以使用动态的属性表VariableArray来动态定义属性，具体可以看Lua的例子，配置好属性后如下图所示。
+Add the viewscript component DatabindingExample to the root object of a UI view, assign the UI control to the corresponding property. In this example, the properties are defined by C # hard coding. Of course, you can also use the dynamic property table VariableArray to Dynamically define attributes. For details, refer to Lua example. The confirgured attributes are displayed as below screen.
 
 ![](images/DatabindingExample_03.png)
 
-下面请看代码，我们是如果来定义视图模型和视图脚本的，又是怎么样来绑定视图到视图模型的。
+Look at the code below, which introduces how to define the view model and the view script, how to bind the view to the view model.
 
     /// <summary>
-    /// 账号子视图模型
+    /// AccountViewModel
     /// </summary>
     public class AccountViewModel : ObservableObject
     {
@@ -397,7 +413,7 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
 
 
     /// <summary>
-    /// 数据绑定示例的视图模型
+    /// DatabindingViewModel
     /// </summary>
     public class DatabindingViewModel : ViewModelBase
     {
@@ -469,7 +485,7 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
 
 
     /// <summary>
-    /// 数据绑定示例视图
+    /// DatabindingExample
     /// </summary>
     public class DatabindingExample : UIView
     {
@@ -490,14 +506,14 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
 
         protected override void Awake()
         {
-            //获得应用上下文
+            //get application context
             ApplicationContext context = Context.GetApplicationContext();
 
-            //启动数据绑定服务
+            //launch data binding service
             BindingServiceBundle bindingService = new BindingServiceBundle(context.GetContainer());
             bindingService.Start();
 
-            //初始化本地化服务
+            //initial localiztion service
             CultureInfo cultureInfo = Locale.GetCultureInfo();
             var provider = new DefaultDataProvider("LocalizationTutorials", new XmlDocumentParser())
             Localization.Current = Localization.Create(provider, cultureInfo);
@@ -506,7 +522,7 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
 
         protected override void Start()
         {
-            //创建账号子视图
+            //create account sub-view
             AccountViewModel account = new AccountViewModel()
             {
                 ID = 1,
@@ -517,23 +533,23 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
             };
             account.Address.Value = "beijing";
 
-            //创建数据绑定视图
+            //create data binding view
             DatabindingViewModel databindingViewModel = new DatabindingViewModel()
             {
                 Account = account
             };
 
-            //获得数据绑定上下文
+            //get data binding context
             IBindingContext bindingContext = this.BindingContext();
 
-            //将视图模型赋值到DataContext
+            //assign view model to DataContext
             bindingContext.DataContext = databindingViewModel;
 
-            //绑定UI控件到视图模型
+            //binding UI controller with view modle
             BindingSet<DatabindingExample, DatabindingViewModel> bindingSet;
             bindingSet = this.CreateBindingSet<DatabindingExample, DatabindingViewModel>();
 
-            //绑定左侧视图到账号子视图模型
+            //binding left-side view with account sub-view model
             bindingSet.Bind(this.username).For(v => v.text).To(vm => vm.Account.Username).OneWay();
             bindingSet.Bind(this.password).For(v => v.text).To(vm => vm.Account.Password).OneWay();
             bindingSet.Bind(this.email).For(v => v.text).To(vm => vm.Account.Email).OneWay();
@@ -542,7 +558,7 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
              vm.Account.Birthday.ToString("yyyy-MM-dd"), (DateTime.Now.Year - vm.Account.Birthday.Year))).OneWay();
             bindingSet.Bind(this.address).For(v => v.text).To(vm => vm.Account.Address).OneWay();
 
-            //绑定右侧表单到视图模型
+            //binding right-side form with view model
             bindingSet.Bind(this.errorMessage).For(v => v.text).To(vm => vm.Errors["errorMessage"]).OneWay();
             bindingSet.Bind(this.usernameEdit).For(v => v.text, v => v.onEndEdit).To(vm => vm.Username).TwoWay();
             bindingSet.Bind(this.usernameEdit).For(v => v.onValueChanged).To<string>(vm => vm.OnUsernameValueChanged);
@@ -552,7 +568,7 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
             bindingSet.Bind(this.submit).For(v => v.onClick).To(vm => vm.OnSubmit);
             bindingSet.Build();
 
-            //绑定标题,标题通过本地化文件配置
+            //binding title， and title is configed through localized file
             BindingSet<DatabindingExample> staticBindingSet = this.CreateBindingSet<DatabindingExample>();
             staticBindingSet.Bind(this.title).For(v => v.text).To(() => Res.databinding_tutorials_title).OneTime();
             staticBindingSet.Build();
@@ -560,13 +576,13 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
     }
 
 
-### Lua 示例
+### Lua example
 
-在Lua示例中，LuaBehaviour脚本是一个通用的脚本，它是由框架提供的，我们只需要编写绑定到这个脚本上的Lua脚本即可，如下图中的DatabindingExample.lua。在LuaBehaviour中，为确保通用性，所有的成员属性也是通过VariableArray属性表来动态定义的，如下图所示。
+In the Lua example, the LuaBehaviour script is a general-purpose script provided by the framework. We only need to write a Lua script which bound to LuaBehaviour script, as shown DatabindingExample.lua in the following figure. In LuaBehaviour, to ensure commonality, all member attributes are also dynamically defined through the VariableArray attribute table, as shown in the following figure.
 
 ![](images/DatabindingExample_02.png)
 
-在Lua脚本DatabindingExample.lua中，上图所有的动态属性都被注册到Lua环境中，我们可以通过self对象来访问所有的属性，请看下面的代码。
+In the Lua script DatabindingExample.lua, all the dynamic properties in the above figure are registered into the Lua environment. We can access all the properties through the self object. Please check the following code.
 
     require("framework.System")
 
@@ -576,12 +592,12 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
     local ObservableDictionary = require("framework.ObservableDictionary")
 
     ---
-    --创建一个Account子视图模型
+    --creat an account sub-view model
     --@module AccountViewModel
     local AccountViewModel = class("AccountViewModel",ObservableObject)
 
     function AccountViewModel:ctor(t)
-        --执行父类ObservableObject的构造函数，这个重要，否则无法监听数据改变
+        --applied father class ObservableObject‘s constructor. It's necessary, otherwise it can't listen to data change
         AccountViewModel.base(self).ctor(self,t)
 
         if not (t and type(t)=="table") then
@@ -595,12 +611,13 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
     end
 
     ---
-    --创建一个数据绑定示例的视图模型
+    --create a view modle of data binding example
     --@module DatabindingViewModel
     local DatabindingViewModel = class("DatabindingViewModel",ObservableObject)
 
     function DatabindingViewModel:ctor(t)
-        --执行父类ObservableObject的构造函数，这个重要，否则无法监听数据改变
+        --applied father class ObservableObject‘s constructor. It's necessary, otherwise it can't listen to data change
+
         DatabindingViewModel.base(self).ctor(self,t)
 
         if not (t and type(t)=="table") then
@@ -615,13 +632,13 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
 
     function DatabindingViewModel:submit()
         if #self.username < 1 then
-            --注意C#字典类型的使用方式，通过set_Item或者get_Item 访问
+            --pay attention to C# dictionary operating method，accessed via set_Item or get_Item
             self.errors:set_Item("errorMessage","Please enter a valid username.")
             return
         end
 
         if #self.email < 1 then
-            --注意C#字典类型的使用方式，通过set_Item或者get_Item 访问
+            --pay attention to C# dictionary operating method，accessed via set_Item or get_Item
             self.errors:set_Item("errorMessage","Please enter a valid email.")
             return
         end
@@ -634,7 +651,7 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
     end
 
     ---
-    --创建一个数据绑定视图,扩展DatabindingExample.cs 对象，这里的target是从C#脚本传过来的
+    --creat a data binding view, expand class of DatabindingExample.cs, and target is transfered from C# scripts.
     --@module DatabindingExample
     local M = class("DatabindingExample",target)
 
@@ -642,13 +659,13 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
         local context = Context.GetApplicationContext()
         local container = context:GetContainer()
 
-        --初始化Lua的数据绑定服务，一般建议在游戏的C#启动脚本创建
+        --initial Lua data binding service, recommand to create it in C# start scripts of game.
         local bundle = LuaBindingServiceBundle(container)
         bundle:Start();
     end
 
     function M:start()
-        --初始化Account子视图模型
+        --initial Account sub-view model
         local account = AccountViewModel({
                 id = 1,
                 username = "test",
@@ -659,7 +676,7 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
                 remember = true
             })
 
-        --初始化视图模型
+        --initial view model
         self.viewModel = DatabindingViewModel({
                 account = account,
                 username = "",
@@ -670,7 +687,7 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
 
         self:BindingContext().DataContext = self.viewModel
 
-        --绑定UI控件到视图模型
+        --binding UI controller with view model
         local bindingSet = self:CreateBindingSet();
 
         bindingSet:Bind(self.username):For("text"):To("account.username"):OneWay()
@@ -692,170 +709,182 @@ Unity 2019.3.4f1及以上版本支持使用git URL安装. 如下图添加 https:
 
     return M
 
-## 功能介绍
+<div style="page-break-after: always;"></div>
 
-### 上下文（Context）
-在很多框架中，我们应该经常看到上下文这个概念，它可以说就是与当前代码运行相关的一个环境，你能在上下文中提供了当前运行需要的环境数据或者服务等。在这里，我根据游戏开发的特点，我提供了应用上下文（ApplicationContext）、玩家上下文（PlayerContext），同时也支持开发人员根据自己的需求来创建其他的上下文。
+## Features Introduction
 
-在上下文中，我创建了一个服务容器（有关服务容器的介绍请看下一章节）来存储与当前上下文相关的服务，同时创建了个字典来存储数据。通过上下文的Dispose()，可以释放所有在上下文容器中注册的服务。**但是需要注意的是，服务必须继承System.IDisposable接口，否则不能自动释放。**
+### Context
 
-#### 应用上下文（ApplicationContext）
+In many frameworks, we shall face the concept of context. It is an environment related to the current running code. You can provide the environment data or service in the context which is required by the current operation. Loxodon-framework provides ApplicationContext and PlayerContext according to the characteristics of game development, and also support developers to create other contexts according to requirement.
 
-应用上下文是一个全局的上下文，它是单例的，它主要存储全局共享的一些数据和服务。所有的基础服务，比如视图定位服务、资源加载服务，网络连接服务、本地化服务、配置文件服务、Json/Xml解析服务、数据绑定服务等等，这些在整个游戏中都可能使用到的基础服务都应该注册到应用上下文的服务容器当中，可以通过应用上下文来获得。
+In the context, Loxodon-framework created a service container (service container be refer to the next chapter) to store services related to the current context, and also created a dictionary to store data. Through Dispose() in the context, you can release all services registered in the context container. **However, it should be noted that the service must be inherited from the System.IDisposable interface, otherwise it cannot be released automatically.**
 
-    //获得全局的应用上下文
+#### Application Context
+
+The application context is a global and gigleton context, which mainly stores data and service need be shared globally. All basic services, such as view positioning service, resource loading service, network connection service, localization service, configuration file service, Json/Xml parsing service, data binding service etc. These are the basics services in the integrated game and should be registered in the service container of the application context, which can be obtained through the application context.
+
+    //get application context
     ApplicationContext context = Context.GetApplicationContext();
 
-    //获得上下文中的服务容器
+    //get service container of context
     IServiceContainer container = context.GetContainer();
 
-    //初始化数据绑定服务，这是一组服务，通过ServiceBundle来初始化并注册到服务容器中
+    //initial data binding service，which is a set of services that are initialized and registed into service container through ServiceBundle
     BindingServiceBundle bundle = new BindingServiceBundle(context.GetContainer());
     bundle.Start();
 
-    //初始化IUIViewLocator，并注册到容器
+    //initial IUIViewLocator，and registed into container
     container.Register<IUIViewLocator>(new ResourcesViewLocator ());
 
-    //初始化本地化服务，并注册到容器中
+    //initial localization service, and registed into container
     CultureInfo cultureInfo = Locale.GetCultureInfo();
     var dataProvider = new ResourcesDataProvider("LocalizationExamples", new XmlDocumentParser());
     Localization.Current = Localization.Create(dataProvider, cultureInfo);
     container.Register<Localization>(Localization.Current);
 
-    //从全局上下文获得IUIViewLocator服务
+    //get IUIViewLocator service from context
     IUIViewLocator locator = context.GetService<IUIViewLocator>();
 
-    //从全局上下文获得本地化服务
+    //get localiztion service from context
     Localization localization = context.GetService<Localization>();
 
 
-#### 玩家上下文（PlayerContext）
+#### Player Context
 
-玩家上下文是只跟当前登录的游戏玩家相关的上下文，比如一个游戏玩家Clark登录游戏后，他在游戏中的基本信息和与之相关的服务，都应该存储在玩家上下文中。比如背包服务，它负责拉取和同步玩家的背包数据，缓存了玩家背包中的武器、装备、道具等等，它只与当前玩家有关，当玩家退出登录切换账号时，这些数据都应该被清理和释放。我们使用了玩家上下文来存储这些服务和数值时，只需要调用PlayerContext.Dispose()函数，就可以释放与当前玩家有关的所有数据和服务。
+The player context is only relevant to the currently logged-in game player. For example, after a game player Clark logs in to the game, his basic information and related services in the game should be stored in the player context. Knapsack service is responsible for pulling and synchronizing the player's knapsack data, which caches the weapons, equipment, and props in the player's knapsack. It is only relevant to the current player. When the player logs out or switches accounts, these data should be released and cleared. When use the player context to store services and values, designer only need to call the PlayerContext.Dispose() function to release all data and services related to the current player.
 
-玩家上下文中默认继承了全局上下文的所有服务和属性，所以通过玩家上下文可以获取到所有在全局上下文中的服务和数据，当玩家上下文注册了与全局上下文中Key值相同的服务或者是属性时，它会在玩家上下文中存储，不会覆盖全局上下文中存储的数据，当通过Key访问时，优先返回玩家上下文中的数据，只有在玩家上下文中找不到时才会去全局上下文中查找。
+The player context inherits all the services and attributes of the global context by default, all global services and data can be obtained through the player context. When the player context registers the same service or attribute as the key value in the global context, It will be stored in the player context and will not overwrite the data stored in the global context. When accessed through the key, the data in the player context will be returned first. The global context will be searched only if it is not found in the player context.
 
-    //为玩家clark创建一个玩家上下文
+    //create a player context for Player clark
     PlayerContext playerContext = new PlayerContext("clark");
 
-    //获得玩家上下文中的服务容器
+    //get service container from player context
     IServiceContainer container = playerContext.GetContainer();
 
-    //将角色信息存入玩家上下文
+    //save roler information into player context
     playerContext.Set("roleInfo", roleInfo);
 
-    //初始化背包服务，注册到玩家上下文的服务容器中
+    //initial knapsack service, and registed it into service container of player context
     container.Register<IKnapsackService>(new KnapsackService());
 
-    //从通过玩家上下文获得在全局上下文注册的IViewLocator服务
+    //get ViewLocator service registed in overall context through player context
     IUIViewLocator locator = playerContext.GetService<IUIViewLocator>();
 
-    //从通过玩家上下文获得在全局上下文注册的本地化服务
+    //get Localization service registed in overall context through player context
     Localization localization = playerContext.GetService<Localization>();
 
-    //当用户clark退出登录时，注销玩家上下文，自动注销所有注册在当前玩家上下文中的服务。
+    //When player clark sign-out，dispose player context，automatic dispose all service register in current player context
     playerContext.Dispose();
 
 
-#### 其它上下文（Context）
+#### Other Contexts
 
-一般来说，在很多游戏开发中，我们只需要全局上下文和玩家上下文就足以满足要求，但是在某些情况下，我们还需要一个上下文来存储环境数据，比如在MMO游戏中，进入某个特定玩法的副本，那么我就需要为这个副本创建一个专属的上下文，当副本中的战斗结束，退出副本时，则销毁这个副本上下文来释放资源。
+In general, global context and player context are enough form most game developments. But in some case, we still need a context to store environmental data, such as in MMO games, a specific game is loaded, then an exclusive context is created for this copy. After the copy is end, then that exclusive context is released resources.
 
-    //创建一个上下文，参数container值为null，在Context内部会自动创建
-    //参数contextBase值为playerContext，自动继承了playerContext中的服务和属性
+    //create a context，and context shall set parameter of container as null automaticly
+    //set parameter contextBase as playerContext，which inherit the service and property of playerContext automaticly
     Context context = new Context(null,playerContext);
 
-    //获得上下文中的服务容器
+    //get service container of context
     IServiceContainer container = context.GetContainer();
 
-    //注册一个战斗服务到容器中
+    //register a battle service into service container
     container.Register<IBattleService>(new BattleService());
 
-### 服务容器
-在项目开始时，我曾调研过很多C#的控制反转和依赖注入（IoC/DI）方面的开源项目，开始是想用Zenject来做为服务的容器使用，后来因为考虑到移动项目中，内存和CPU资源都相当宝贵，不想再引入一个这么大的库来消耗内存，也不想因为反射导致的性能损失，而且强制用户使用IoC/DI也不太合适，毕竟不是所有人都喜欢，所以我就自己设计了一个简单的服务容器，来满足服务注册、注销、读取这些最基本的功能。
+### Service Container
 
-**注意：所有注册的服务，只有继承System.IDisposable接口，实现了Dispose函数，才能在IServiceContainer.Dispose()时自动释放。**
+At the beginning of this project, I learned a lot of open-source projects in C# control inversion and dependency injection(IoC/DI). At first, I plan to use Zenject as service container. Considered the memory and CPU resource are quite  valuable in mobile projects, I refused to adapt a heavy library to consume memory and waste performance caused by reflection. It is also inappropriate to force users to accept IoC/DI, After all, not everyone likes it. According above ideas, I designed a simple service container by myself to meet the most basic functions of service registration, deregistration, and reading.
 
-#### 服务注册器(IServiceRegistry)
+**Note: All registered services can be automatically released at IServiceContainer.Dispose() only if they inherit the System.IDisposable interface and implement the Dispose function.**
 
-服务注册负责注册和注销服务，它可以根据服务类型或者服务名称注册一个服务实例到容器中，也可以注册一个服务工厂到容器中，用户可以根据自己的需求来选择是否需要注册一个服务工厂，是创建一个单态的服务，还是每次都创建一个新的服务实例。
+#### Service Registry(IServiceRegistry)
+
+Service registry is responsible for registering and unregistering services. It can register a service instance into the container according to the service type or name, or register a service factory into the container. Users can decide to register a service factory according requirement, create a singleton service or a new service instance every time.
 
     IServiceContainer container = ...
     IBinder binder = ...
     IPathParser pathParser = ...
 
-    //注册一个类型为IBinder的服务到容器中,可以通过container.Resolve<IBinder>() 或者
-    //container.Resolve("IBinder") 来访问这个服务，在容器中默认使用了typeof(IBinder).Name做为Key存储。   
+    // Register a service of type IBinder into the container, by using container.Resolve <IBinder>() or
+    // container.Resolve("IBinder") to access this service.
+    // By default, the container uses typeof(IBinder).name as the Key.
     container.Register<IBinder>(binder);
 
-    //如果需要注册多个IPathParser到容器中，请使用name参数区分
-    //在取值时通过name参数取值，如：container.Resolve("parser")
+    // If you need to register more than one IPathParser into the container,
+    // please use the name parameters to distinguish them and get value through name parameters,
+    // such as container.Resolve("parser")
     container.Register<IPathParser>("parser",pathParser);
     container.Register<IPathParser>("parser2",pathParser2);
 
-#### 服务定位器(IServiceLocator)  
+#### Service Locator(IServiceLocator)
 
-通过服务定位器可以获得服务，服务定位器可以根据服务名称或者类型来查询服务，当服务以类型的方式注册，则可以通过类型或者类型名来查找服务，当服务以特定的名称为Key注册，则只能通过服务名来查找服务。
+Services can be obtained through the service locator. The service locator can query the service according to the service name or type. While service is registered by type, query can be by type or type name; while service is registered by a specific name as the Key, query can only be by service name.
 
     IServiceContainer container = ...
 
-    //IBinder服务在上段代码中，以类型方式注册，所以可以通过类型或者名称方式查询服务
+    // The IBinder service was registered as a type in the previous section of code,
+    // so you can query the service by type or name
     IBinder binder = container.Resolve<IBinder>()；//or container.Resolve("IBinder")
 
-    //IPathParser在上段代码中以特定名称"parser"注册，则只能通过名称"parser"来查询服务
+    //IPathParser is registered with the specific name "parser" in the previous section of code,
+    //so the service can only be queried by the name "parser"
     IPathParser pathParser = container.Resolve("parser");
 
-#### 服务Bundle(IServiceBundle)
+#### Service Bundle(IServiceBundle)
 
-ServiceBundle的作用是将一组相关的服务打包注册和注销，比如我的数据绑定服务，就是通过ServiceBundle.Start()方法一次性注册所有数据绑定有关的服务，当服务不在需要时，又可以通过ServiceBundle.Stop()方法来注销整个模块的所有服务（见下面的代码）。这在某些时候非常有用，比如启动和停止一个模块的所有服务。
+The ServiceBundle is responsible to register and unregister a group of related services. For example, data binding service is to register all data binding related services at one time by the ServiceBundle.Start(). When the service is not useful, ServiceBundle.Stop() can unregister all services of the entire module (refer to below code). That is wonderful some times, such as starting or stopping all services of a module.
 
-    //初始化数据绑定模块，启动数据绑定服务,注册服务
+    // Initialize the data binding module, start the data binding service, register the service
     BindingServiceBundle bundle = new BindingServiceBundle(context.GetContainer());
     bundle.Start();
 
-    //停止数据绑定模块，注销所有数据绑定相关的服务
+    // Stop the data binding module and logout of all data binding related services
     bundle.Stop();
 
+### Application configuration(Preference)
 
-### 应用配置（Preference）
-Perference可以说就是Unity3d的PlayerPrefs，只是我对PlayerPrefs的功能进行了扩展、补充和标准化。Perference除了可以存储boolean、int、 float、string等基本数据类型之外，还可以存储DateTime、Vector2、Vector3、Vector4、Color、Version，以及任何JsonUtility可以序列化的对象类型，甚至你可以自己自定义类型编码解码器（ITypeEncoder）来扩展任何你想存储的类型。Perference支持加密的方式存储数据，并且我实现了两种持久化的方式，第一种是将数据转换为string的方式存储在Unity3D的PlayerPrefs中。第二种是以二进制的方式存储在文件中，一般在项目测试时我都使用文件持久化的方式，因为我可以直接删除Application.persistentDataPath目录下的文件方便的删除配置。
+Perference can be recognized as PlayerPrefs in Unity3d; but I do extend, supplement and standard for the PlayerPrefs functions. Except store basic data type, such as boolean/int/float/string etc., Perference can also store DateTime/Vector2/Vector3/Vector4/Color/Version and any object type which can be serialized by JsonUtility. You can even customize type encoder and decoder(ITypeEncoder) to extend any type which you wish to store. Perference supports encrypted data storage, and already implemented two persistence methods. The first is to convert the data to a string and store it in PlayerPrefs of Unity3D. The second is to store in file with binary. Generally, I favor the file persistence method at project testing stage, because I can directly delete the files in the folder of Application.persistentDataPath to easily erase the configuration.
 
-Perference除了扩展以上功能外，我还扩展了配置的作用域，如同前文中的Context一样，同样包括全局的配置和玩家的配置，也同样支持某个局部模块的配置。全局配置可以用来存放当前资源更新的版本，最后登录的用户名等与应用相关的信息；玩家配置可以存在多个（如果在一台机器上有多个账户登录的话），可以存放具体某个玩家在本机的配置信息，如玩家在游戏中背景音乐、音效、画面质量、视距远近的设置等等。
+In addition to extending the above functions, Perference also extends the scope of configuration. Like Context in the previous intro, it provides global configuration and player configuration, and also supports the configuration for a partial module. The global configuration can be used to store the current resource update version, the last login accounts and other application-related information. The player configurations can be multiple(if multiple accounts are logged in at one machine), it can store a specific player's configuration information at this machine, such as the player's background music, sound effects, picture quality, visibility settings etc. in the game.
 
-下面跟随我的代码，我们来了解它是如何使用的。
+Let me introduce how it works as below code.
 
-    //注册一个Preference的工厂，默认是PlayerPrefsPreferencesFactory工厂，只有使用File持久化才需要改为BinaryFilePreferencesFactory工厂
+    // register a Preference factory, the default is PlayerPrefsPreferencesFactory factory,
+    // only register the BinaryFilePreferencesFactory factory while need File persistent
     Preferences.Register(new BinaryFilePreferencesFactory());
 
-    //获得全局配置，如果不存在则自动创建
+    // Get the global configuration, or create it automatically if it does not exist
     Preferences globalPreferences = Preferences.GetGlobalPreferences();
 
-    //存储当前资源更新后的数据版本
+    // Stores the updated data version for the current resource
     globalPreferences.SetObject<Version>("DATA_VERSION",dataVersion);
 
-    //存储游戏最后成功登录的用户名，下次启动游戏时自动填写在账号输入框中
+    // Save the user name of the last successful login in the game,
+    // and fill it in the account input box automatically when starting the game at next time
     globalPreferences.SetString("username","clark");
 
-    //数据修改后调用Save函数保存数据
+    // Call the Save function to save the data after it has been modified
     globalPreferences.Save();
 
-    //根据key值"clark@zone5"获得配置，如果不存在则自动创建，这里的意思是获得游戏第5区名为clark的用户的配置信息
-    //在Preferences.GetPreferences()函数中，name只是一个存取的Key，你可以完全按自己的意思组合使用。
+    // Get the configuration based on the key value "clark@zone5". Or create it automatically if it  does not exist,.
+    // in the function Preferences.GetPreferences (), the name is just an access Key,
+    // you can use it completely according to its own meaning.
     Preferences userPreferences Preferences.GetPreferences("clark@zone5");
 
-    //设置游戏音乐、音效开关，并保存
+    // Set the game music, sound effect and save it
     userPreferences.SetBool("Music_Enable",true);
     userPreferences.SetBool("Sound_Enable",true);
     userPreferences.Save();
 
-在Preferences中，我虽然已支持了很多种的数据类型，但是总有些特殊需求我是无法满足的，那么你通过ITypeEncoder来扩展自己的类型；并且如果你对配置数据的安全性是有要求的，那么你也可以使用自己的密码来加密数据。
+Although Preferences already supports most data types, but you can keep extend yourself type through ITypeEncoder; if you have requirements for the security of configuration data, you can also use your own password to encrypt the data.
 
     /// <summary>
-    /// 自定义一个类型编码器
+    /// Customize a type encoder
     /// </summary>
     public class ColorTypeEncoder : ITypeEncoder
     {
-        private int priority = 900; //当一个类型被多个类型编码器支持时，优先级最高的有效(优先级在-999到999之间)
+        private int priority = 900;       	//When a type is supported by more than one type encoder,
+        	//the highest priority is valid (between -999 and 999).
 
         public int Priority
         {
@@ -870,7 +899,7 @@ Perference除了扩展以上功能外，我还扩展了配置的作用域，如�
             return false;
         }
 
-        //将string类型转回对象类型
+        // exchange the string type to the object type
         public object Decode(Type type, string value)
         {
             if (string.IsNullOrEmpty(value))
@@ -883,77 +912,77 @@ Perference除了扩展以上功能外，我还扩展了配置的作用域，如�
             return null;
         }
 
-        //将对象转换为string来保存，因为PlayerPrefs只支持string类型的数据
+        // Convert the object to a String to save it, because PlayerPrefs only supports String data
         public string Encode(object value)
         {            
             return ColorUtility.ToHtmlStringRGBA((Color)value);
         }
     }
 
-
-    //默认使用AES128_CBC_PKCS7加密，当然你也可以自己实现IEncryptor接口，定义自己的加密算法。
+    // The default encryption is AES128_CBC_PKCS7, but you can also implement your own IEncryptor interface
+    // and define your own encryption algorithm.
     byte[] iv = Encoding.ASCII.GetBytes("5CyM5tcL3yDFiWlN");
     byte[] key = Encoding.ASCII.GetBytes("W8fnmqMynlTJXPM1");
 
     IEncryptor encryptor = new DefaultEncryptor(key, iv);
 
-    //序列化和反序列化类
+    // Serialize and deserialize classes
     ISerializer serializer = new DefaultSerializer();
 
-    //添加自定义的类型编码器
+    // Add a custom type encoder
     serializer.AddTypeEncoder(new ColorTypeEncoder());
 
-    //注册Preferences工厂
+    // Register for the Preferences factory
     BinaryFilePreferencesFactory factory = new BinaryFilePreferencesFactory(serializer, encryptor);
     Preferences.Register(factory);
 
-更多的示例请查看教程 Basic Tutorials.unity
+More examples can be found at Basic Tutorials.unity
 
-### 配置文件（Properties文件）
+### Configuration(Properties File)
 
-在游戏或者应用开发中，配置文件是一个必不可少的东西，通过Properties配置文件来管理游戏或者应用的配置参数，特别现在游戏开发要接入不同的平台，有众多的SDK配置参数，而且不同平台有不同的接入要求，有不同的升级更新策略，需要配置不同的参数，虽然这些配置我们也可以继承Unity3D的ScriptableObject类来创建一个配置类，但是因为接入平台多，参数不统一，随着需求的变化会导致频繁的修改这些配置类，为了避免这种情况，我这里采用传统的Properties配置文件来配置这些参数，一个Properties文件可以满足所有的配置需求。
+The configuration file is an necessary part in game or application developmetn. It's used to manage the configuration parameters of the game or application, especially to support different platform, with several SDK configuration requirement. There are different access requirements, updating policy in different platform, which need to config different parameters. Although this configuration can inherit the class of ScriptableObject in Unity3D, but parameters are not uniform due to adapt much platform purpose. As result, the developers has to modify these parameters frequencly. To avoid above situation, I use traditional properties file to config paramters, and one properties file can cover all configuration requirement.
 
-#### 支持的数值类型
+#### Supported Data Types
 
-默认支持以下所有类型和他们的数组类型，通过自定义类型转换器ITypeConverter，可以支持新的数据类型。
+All below types are supported by default, and new data types can be supported through a custom type converter ITypeConverter.
 
-| 基本类型(Type) | 默认值(Default Value) | 描述(Description) |
+| Type | Default Value | Description |
 | :------| ------: | :------: |
-| string | "" | 字符串类型 |
-| boolean | false | 布尔值，flase或者true |
-| sbyte | 0 | 有符号的byte，-127-128 |
-| byte | 0 | 无符号byte，0-255 |
-| short | 0 | short类型 |
-| ushort | 0 | 无符号short类型 |
-| int | 0 | 整型 |
-| uint | 0 | 无符号整型 |
-| long | 0 | 长整型 |
-| ulong | 0 | 无符号长整型 |
-| char | ‘’ | 字符类型 |
-| float | 0 | 单精度浮点类型 |
-| double | 0 | 双精度浮点类型 |
-| datetime | 1970-01-01T00:00:00 | 时间类型 |
-| vector2 | (0,0) | Vector2类型,示例：(0,0) |
-| vector3 | (0,0,0) | Vector3类型，示例：(0,0,0) |
-| vector4 | (0,0,0) | Vector4类型，示例：(0,0,0,0)|
-| color | #000000 | Color类型，示例：#FF0000 |
-| rect | (0,0,0,0) | Rect类型，示例：(x,y,width,height) |
-| version | 1.0.0 | Version类型，示例：1.0.0 |
+| sbyte | 0 | signed byte， -127-128 |
+| byte | 0 | unsigned byte, 0-255 |
+| short | 0 | short type |
+| ushort | 0 | Unsigned short |
+| int | 0 | Integer type |
+| uint | 0 | Unsigned integer |
+| long | 0 | Long type |
+| ulong | 0 | Unsigned long |
+| char | ‘’ | Character type |
+| float | 0 | Float type |
+| double | 0 | Double type |
+| datetime | 1970-01-01T00:00:00 | Time type |
+| vector2 | (0,0) | Vector2 type,eg：(0,0) |
+| vector3 | (0,0,0) | Vector3 type,eg：(0,0,0) |
+| vector4 | (0,0,0) | Vector4 type,eg：(0,0,0,0)|
+| color | #000000 | Color type，eg：#FF0000 |
+| rect | (0,0,0,0) | Rect type，eg:(x,y,width,height) |
+| version | 1.0.0 | Version type，eg：1.0.0 |
 
-#### 数组分隔符
+#### Array Delimiter
 
-与CSV格式的本地化配置一样，数组使用半角逗号分隔，在半角的双引号、单引号、小括号()、中括号[]、大括号{}、尖括号<>之间的逗号会被忽略，如数组的字符串中有逗号，请使用双引号或者单引号将字符串引起来。
+As with the localized configuration in CSV format, the array is separated by commas, and commas between double quotes, single quotes, parentheses (), square brackets [], braces {}, and angle brackets <> are ignored. If there are commas in the string of the array, please use double or single quotes to enclose the string.
 
-#### 配置文件的组合
+#### Configuration File Combine
 
-配置文件支持组合功能，可以将多个配置文件组合成一个配置文件使用。如果你是在开发一个需要发布到多个平台的游戏，并且不同平台之间配置的参数是有差异的，那么你可以有一个默认的配置文件application.properties.txt，在默认配置文件中配置所有需要的参数，然后为Android平台增加"application.android.properties.txt"文件，为ios平台增加"application.ios.properties.txt"文件，在这些文件中，您只需要配置需要修改的项，无需修改的项可以不配置，直接使用默认配置文件中的配置。使用示例如下，先加载配置配置，添加到组合配置文件中，然后加载当前平台的配置到组合配置中，使用时会优先查找平台配置，然后查找默认配置。
+Configuration file provides combine function which can combine multiple profiles into a single profile. While your developes a game which supports multiple platforms, and configuartion parameters are not uniformed. You can firstly creat an "application.properties.txt" as default, then creat an "application.android.properties.txt" for Android extend; and creat an "application.ios.properties.txt" for IOS extend. Only the different parts need be reconfiged in these extend files, the common parts can be left unconfigured and used directly from the default configuration file.
 
-**注意：组合配置中如果加入了多个配置文件，后加入的配置优先级越高。**
+Example is as follows. First load default configuration into combined configuration, then load special configuration related to current platform into combined configuration. The platform configuration shall be queried firstly, the default configuration shall be queried in the next.
 
-    /* 创建一个组合配置. */
+**Note: the later added configuration file has higher priority in combined configuration file.**
+
+    /* Create a composite configuration */
     CompositeConfiguration configuration = new CompositeConfiguration();
 
-    /* 加载默认配置文件. */
+    /* Load the default configuration file */
     string defaultText = FileUtil.ReadAllText(Application.streamingAssetsPath + "/application.properties.txt");
     configuration.AddConfiguration(new PropertiesConfiguration(defaultText));
 
@@ -965,18 +994,19 @@ Perference除了扩展以上功能外，我还扩展了配置的作用域，如�
       string text = FileUtil.ReadAllText(Application.streamingAssetsPath + "/application.ios.properties.txt");
     #endif
 
-    /* 加载当前平台的配置文件. */
+    /* Loads the configuration file of the current platform */
     configuration.AddConfiguration(new PropertiesConfiguration(text));
-    /* 注册配置文件到容器中 */
+
+    /* Register the configuration file into the container */
     container.Register<IConfiguration>(configuration);
 
-#### 配置文件的子集
+#### A subset of Configuration File
 
-除了组合配置功能之外，配置文件还支持配置文件子集的功能，使用时请按功能模块规划好配置文件的Key，以点号分割配置文件的key，这样只要通过一个key的前缀，就可以创建一个配置文件子集。具体使用方式请看下面的示例。
+Except combin function, Configureation File also supports subset function. When using this function, set Key accoding function module and separate by dot. One Key refer to one subset of configuration file. Below example shows how to use it.
 
-#### 配置文件示例
+#### Example of Configuration File
 
-Properties文件格式如下，以key = value 的方式配置所有内容，key可以用点号分割，以#开头的是注释文字，空行会被忽略。下文中，我为升级模块配置了四个组，本地组local、开发组develop，预发布组pre-release，发布组release，以及application.config-group = local，也就是说应用可以根据application.config-group的值来读取当前有效的组，这里设置的是local组有效。使用前缀"application.local"可以获得本地组的配置子集,localConfig = config.Subset("application.local")。
+The properties file format is as follows, configure everything with key = value, the comment text that starts with #, blank lines are ignored. In below code, I config four groups in updating module, which are local/develop/pre-release/release group. Application can locate the effective grop relation to the valve of "application.config-group", such as "application.config-group=local" in example. Using " application.local" can get local group subset, localConfig=config.Subset("application.local").
 
     #application config
     application.app.version = 1.0.0
@@ -1009,62 +1039,71 @@ Properties文件格式如下，以key = value 的方式配置所有内容，key�
     application.release.password = loxodon.framework
     application.release.gateway =  172.217.161.78:8000 , 172.217.161.79:8000 , 172.217.161.80:8000
 
-配置文件读取示例
+Configuration file load example
 
-    //初始化配置文件
+    //Initialize the configuration file
     TextAsset text = Resources.Load<TextAsset>("application.properties");
     IConfiguration conf = new PropertiesConfiguration(text.text);
 
-    //应用版本号
+    //Application version number
     Version appVersion = conf.GetVersion("application.app.version");
-    //数据版本号
+    //data version number
     Version dataVersion = conf.GetVersion("application.data.version");
 
-    //当前有效配置组的组名，使用这个组名做为前缀可以获得一个子配置文件
+    //The currently configured group name
     string groupName = conf.GetString("application.config-group");
 
-    //根据Key值的前缀 "application.local" 获得配置的子集
+    //Gets a subset of the configuration through prefix
     IConfiguration currentGroupConf = conf.Subset("application." + groupName);
 
-    //通过子集获配置信息，注意key要省略前缀
+    //Obtain configuration information through subsets
     string upgradeUrl = currentGroupConf.GetString("upgrade.url");
     string username = currentGroupConf.GetString("username");
     string password = currentGroupConf.GetString("password");
     string[] gatewayArray = currentGroupConf.GetArray<string>("gateway");
 
-### 国际化和本地化
+### Internationalization and localization
 
-国际化和本地化是指软件、应用、游戏等使之能适应目标市场的语言、地区差异以及技术需要等。所以在游戏开发中，为适用不同的市场需求，本地化是必不可少的功能，我参考了Android的本地化设计思路，设计了本框架的本地化模块。本地化模块和前面提到的任何模块一样，它也是可以自定义的，可以自由扩展的，下面我就来介绍一下如何来使用本地化模块。
+For software, application and game etc., Internationalization and localization are necessary functions in order to meet different market requirements during game development. I designed the localization module in LoxodonFramework refer to the localization concept in Android development. The localization module can be customized and extended same as the other modules. Let me introduce how to use the localization module.
 
-#### 目录结构
+#### Directory Structure
 
-本地化文件可以放在Resources目录下，通过Unity3D的Resources来访问，也可以放入AssetBundle中，通过AssetBundle来加载，甚至你可以放入任何其他地方，通过自定义的IDataProvider来读取。并且这些方式可以同时存在，后加载的覆盖先加载的。在本框架中，我提供了DefaultDataProvider和AssetBundleDataProvider两个数据提供器分别来加载Resources中和AssetBundle中的本地化数据文件。无论在Resources中还是在AssetBundle，其目录结构和加载规则是一致的。首先必须有一个本地化配置文件的根目录，如下图的LocalizationExamples目录，在根目录下创建各个语言的目录，比如 default、zh、zh-CN、zh-TW、zh-HK、en、en-US、en-CA、en-AU等等（具体可以参考System.Globalization.CultureInfo类的Name和TwoLetterISOLanguageName，如zh-CN是Name，zh是TwoLetterISOLanguageName）。在default目录中的配置必须是最完整的，它是默认语言配置，而且是必须的，而其他目录都是可选的。zh目录是中文目录，zh-CN是中国大陆的配置目录，zh-TW是台湾区的配置目录，zh-HK是中国香港的配置目录。从配置文件的优先级来说（zh-CN|zh-TW|zh-HK) > zh > default，优先级高的配置将覆盖优先级低的配置。
+Localized files can be saved under the Resources directory, accessed through Unity3D's Resources; or placed into AssetBundle, loaded through AssetBundle; even you can leave it anywhere and read it through customed IDataProvider. All these methods can exist at the same time, and later method shall cover the early method. In this framework, I provide two data providers, DefaultDataProvider and AssetBundleDataProvider, to load localized data files in Resources and AssetBundle respectively. Whatever in Resources or AssetBundle, the directory structure and loading policy are the same. First, there must be a root directory of the localization configuration file, as shown the LocalizationExamples directory in the following figure. After that, create sub-directories under the root directory for each language, such as default, zh, zh-CN, zh-TW, zh-HK, en, en-US, En-CA, en-AU, and so on (For details, refer to the Name of the System.Globalization.CultureInfo class and TwoLetterISOLanguageName. Such as zh-CN is the Name and zh is the TwoLetterISOLanguageName). The default directory must be the whole and default language configuration, and it is required, while other directories are optional. The zh directory is a Chinese directory, zh-CN is a configuration directory in mainland China, zh-TW is a configuration directory in Taiwan, and zh-HK is a configuration directory in Hong Kong, China. The priority of the configuration file is (zh-CN | zh-TW | zh-HK)> zh > default, and higher priority will overwrite the lower one.
 
-在每一个配置文件目录中，配置文件建议按业务模块分多个文件配置，不要所有的配置都写入一个文本文件中，如下图所示，所有全局的配置写入application.xml中，而其他的配置则按模块名称来命名配置文件。
+In each configuration file directory, the configuration file is recommended to be divided into multiple files according to the business module. Do not write all the configurations in a text file. As shown in the following figure, the global configuration is in application.xml file, and other configurations are named according the module name.
 
 ![](images/Localization_dir.png)
 
-#### 配置文件的格式
+#### Format of the configuration file
 
-配置文件默认支持XML、Asset文件（LocalizationSourceAsset）格式和本地化数据源脚本方式。如有必要也可以通过自定义IDocumentParser来支持其他的格式，如Json格式，csv文件格式，二进制格式，或者从SQLite中加载等。
+The localization configuration file supports XML, Asset file (LocalizationSourceAsset) format and localized data source script by default. If necessary, you can also customize IDocumentParser to support other formats, such as Json format, csv format, binary format, or SQLite.
 
-精灵(Sprite)、纹理(Texture2D/Texture3D)、字体(Font)、音效(AudioClip)、视频(VideoClip)等属于UnityEngine.Object对象资源只能使用Asset文件格式或者本地化数据源脚本存储。其他可以文本化的资源推荐使用XML或者其他文本文件格式存储。
+Sprites, textures (Texture2D / Texture3D), fonts (Font), audio effects (AudioClip), video (VideoClip), etc. which belongs to UnityEngine.Object resources can only be stored using the Asset file format or localized data source script. Other textual resources are recommended to be stored in XML or other text formats.
 
-- 本地化数据源Asset文件格式(LocalizationSourceAsset)
-本地化数据源Asset文件格式如下图，可以配置多种类型的资源，每一个文件对应一种语言的资源，它的目录规则与XML方式完全一致，唯一不同是文件格式。
-图片、声音等文件都比较占用内存，请按业务模块拆分资源，同一个模块的配置在同一个Asset文件中，在需要使用之前加载到内存，在使用完之后从内存中卸载资源。
-![](images/LocalizationSource1.png)
-![](images/LocalizationSource2.png)
+- Localization DataSource Asset File Format (LocalizationSourceAsset)
 
-- 本地化数据源脚本方式(LocalizationSourceBehaviour)
-通过本地化数据源脚本挂在GameObject对象上，可以直接存储在Prefab中或场景中，它无法按语言分别存储，所有支持语言的本地化资源都应该配置在同一个脚本文件中。LocalizationSourceBehaviour脚本中自带了DataProvider，当脚本运行会自动加载数据，当对象销毁时又会自动卸载数据。这种方式特别适合与UIView配合使用，当UIView创建时自动加载本地化数据，当UIView关闭时又会释放本地化数据。与Asset文件格式相比，它的优点是可以像一个Unity对象一样使用，拖入场景或者prefab中即可，不需要写脚本来管理它，它的缺点是所配置多个语言版本的数据都会加载到内存中，会占用更多的内存。
-![](images/LocalizationSource3.png)
-![](images/LocalizationSource4.png)
+	The localization sourceAsset file format is as shown below, which can be configured multiple types of resources. Each file corresponds to a language resource. Its directory structure is completely the same as the XML method, except the file format. 
 
-- XML文件格式
-XML文件格式可以很方便的配置文本类型的数据，但是无法直接配置UnityEngine.Object对象的资源。如果要使用XML配置声音、图片、字体等资源，只能将声音、图片、字体等资源的文件路径配置在XML中，在使用时通过文件路径的改变动态加载这些资源。
-文本类型的本地化不会占用太多内存，建议在游戏启动时全部加载到内存中，并且不要释放它们。
-XML 格式配置如下:
+	Files such as pictures and sounds take up more memory， please split resources by business module. The configuration of the same module is in the same Asset file. Load it into memory before using it, and release resources from memory after using it.
+
+	![](images/LocalizationSource1.png)
+	![](images/LocalizationSource2.png)
+
+- Localization DataSource Script method (LocalizationSourceBehaviour)
+
+	The localization datasource script is attached to the GameObject object and can be stored directly in Prefab or in the scene. It cannot be stored separately by language, and all localized resources that support languages should be configured in the same script file. The LocalizationSourceBehaviour script comes with a DataProvider, the data is automatically loaded when the script is run, and the data is automatically unloaded when the object is destroyed. This method is particularly suitable for use with UIView. Localized data is automatically loaded when UIView is created, and localized data is released when UIView is closed. Compared with the Asset file format, it has the advantage that it can be used like an Unity object and can be dragged into the scene or prefab, and there is no need to write any script to manage it. Its disadvantage is that data for multiple language versions will be completely loaded into memory, and that will take up more memory. 
+
+	![](images/LocalizationSource3.png)
+	![](images/LocalizationSource4.png)
+
+- XML file format
+
+	The XML file format can easily configure text-type data, but it cannot directly configure the object resources of the UnityEngine.Object. If you wish to use XML to configure resources such as sounds, pictures, and fonts etc., you can only configure the file paths of resources such as sounds, pictures, and fonts in XML, and dynamically load these resources by changing the file path when you use them. 
+
+	The localization of text type does not spend too much memory, it is recommended to load all into memory when the game starts, and do not release them. 
+
+	The XML format is configured as follows:
+
 
       <!-- application.xml -->
       <?xml version="1.0" encoding="utf-8"?>
@@ -1100,15 +1139,15 @@ XML 格式配置如下:
           <string name="login.input.password.prompt">Enter password...</string>
       </resources>
 
-#### XML特殊字符
+#### XML special characters
 
-在XML的名称、属性和本文内容中，"<"、">"、"&"等字符是不能直接使用的，如果在一个XML标记中出现这些字符，XML的解析会报错，如果我们使用的内容必须包括这些字符，有两种解决方式，第一是使用转义字符，如前文中的三个字符可以使用"&amp;lt;"、"&amp;gt;"、"&amp;amp;"来替换。第二种方式是使用&lt;![CDATA[]]&gt;标记将文本内容包起来，比如&lt;![CDATA[&lt;color=#FF0000&gt;This is a test.&lt;/color&gt;]]&gt;，它表示的文本内容是“&lt;color=#FF0000&gt;This is a test &lt;/color&gt;”。一般来说推荐使用&lt;![CDATA[]]&gt;标记。
+In the name, attributes, and text content of XML, the characters of "<", ">", "&" etc. cannot be used directly. If these characters appear in an XML tag, XML parsing will report an error. While the text content must include these characters, there are two solutions. The first is to use escape characters. For example, the three characters in the preceding text can be replaced with "&amp;lt;", "&amp;gt;", and "&amp;amp;". The second way is to wrap the text content with tags &lt;![CDATA[]]&gt;, for example,&lt;![CDATA[&lt;color=#FF0000&gt;This is a test.&lt;/color&gt;]]&gt;, the text content it represents is "&lt;color=#FF0000&gt;This is a test &lt;/color&gt;". &lt;![CDATA[]]&gt; tags are generally recommended.
 
-**转义字符表**
+**Escape character table**
 
 ![](images/xml_special_chars.png)
 
-**转义字符或者&lt;![CDATA[]]&gt;示例**
+**Example of escape character or <![CDATA[]]>**
 
     <?xml version="1.0" encoding="utf-8"?>
     <resources>
@@ -1117,40 +1156,40 @@ XML 格式配置如下:
     </resources>
 
 
-#### XML支持的数值类型
+#### Numeric types supported by XML
 
-默认支持以下所有类型和他们的数组类型，通过自定义类型转换器ITypeConverter，可以支持新的数据类型。
+All the following types and their array types are supported by default, and new data types can be supported through a custom type converter ITypeConverter.
 
-数组类型的表述方式是在基本类型后面添加"-array"的后缀，如前文中字符串数组类型：string-array，在&lt;string-array&gt;&lt;/string-array&gt;之间用&lt;item&gt;&lt;item&gt;添加数组元素。
+The array type is expressed by adding a "-array" suffix after the basic type. Such as string array type: string-array, using &lt;item&gt;&lt;item&gt; between &lt;string-array&gt;&lt;/string-array&gt; to add array elements.
 
-| 基本类型(Type) | 默认值(Default Value) | 描述(Description) |
+| Basic Type | Default Value | Description |
 | :------| ------: | :------: |
-| string | "" | 字符串类型 |
-| boolean | false | 布尔值，flase或者true |
-| sbyte | 0 | 有符号的byte，-127-128 |
-| byte | 0 | 无符号byte，0-255 |
-| short | 0 | short类型 |
-| ushort | 0 | 无符号short类型 |
-| int | 0 | 整型 |
-| uint | 0 | 无符号整型 |
-| long | 0 | 长整型 |
-| ulong | 0 | 无符号长整型 |
-| char | ‘’ | 字符类型 |
-| float | 0 | 单精度浮点类型 |
-| double | 0 | 双精度浮点类型 |
-| decimal | 0 | 数字类型 |
-| datetime | 1970-01-01T00:00:00 | 时间类型 |
-| vector2 | (0,0) | Vector2类型,示例：(0,0) |
-| vector3 | (0,0,0) | Vector3类型，示例：(0,0,0) |
-| vector4 | (0,0,0) | Vector4类型，示例：(0,0,0,0)|
-| color | #000000 | Color类型，示例：#FF0000 |
-| rect | (0,0,0,0) | Rect类型，示例：(x,y,width,height) |
+| string | "" | String type |
+| boolean | false | Boolean type，flase or true |
+| sbyte | 0 | Signed byte, -127-128 |
+| byte | 0 | Unsigned byte, 0-255 |
+| short | 0 | short type |
+| ushort | 0 | Unsigned short |
+| int | 0 | Integer type |
+| uint | 0 | Unsigned integer |
+| long | 0 | Long type |
+| ulong | 0 | Unsigned long |
+| char | ‘’ | Character type |
+| float | 0 | Float type |
+| double | 0 | Double type |
+| decimal | 0 | number type |
+| datetime | 1970-01-01T00:00:00 | Time type |
+| vector2 | (0,0) | Vector2 type,eg：(0,0) |
+| vector3 | (0,0,0) | Vector3 type,eg：(0,0,0) |
+| vector4 | (0,0,0) | Vector4 type,eg：(0,0,0,0)|
+| color | #000000 | Color type，eg：#FF0000 |
+| rect | (0,0,0,0) | Rect type，eg:(x,y,width,height) |
 
-#### 生成C#脚本
+#### Generate C# Code
 
-本地化配置的属性，类似Android配置一样，可以生成一个静态类来使用，如果是使用C#版本的MVVM，可以这么使用，这样增加了语言的编译校验机制，避免出错。如果是使用Lua编程，则不建议这么做，直接使用Localization类即可。
+The properties of the localized configuration, similar to the Android configuration, can be used to generate a static class. It's recommended while you use the C# version of MVVM, this adds a language compilation check mechanism to avoid errors. It's not recommended while you are programing in Lua, you can use the Localization class directly.
 
-在本地化配置的根目录右击，弹出代码生成菜单如下图，点击Localization Make，选择代码目录和文件名，生成C#静态类。
+Right-click on the root directory of the localization configuration, and pop up the code generation menu as shown below. Click Localization Make, select the code directory and file name, and generate a C# static class.
 
 ![](images/Localization_Make.png)
 
@@ -1165,21 +1204,21 @@ XML 格式配置如下:
         public readonly static V<string> login_exception_tip = new V<string>("login.exception.tip");
     }
 
-#### 本地化视图组件
+#### Localized view components
 
-- **文字的本地化**
+- **Text Localization**
 
-    支持在UnityEngine.UI.Text或者UnityEngine.TextMesh对象上挂一个脚本，配置本地化字符串的key，就可以自动支持多语言的切换，如果仅仅只是显示文本，不会随业务逻辑改变，支持使用这种方式配置。当然也可以通过数据绑定的方式来更新Text或者TextMesh的文字，在ViewModel中修改文字，则视图中的文字跟着改变。
+	Supports hanging a script on UnityEngine.UI.Text or UnityEngine.TextMesh object, and configuring the key of the localized string, it can automatically support multi-language switching. If it is just displaying text, it will not change with business logic. Support the use of this method to configure. Of course, you can also update the text of Text or TextMesh through data binding. If you modify the text in the ViewModel, the text in the view changes accordingly.
 
     ![](images/Localization_Text.png)
 
-- **图片、声音、视频、字体、材质的本地化**
+- **Localization of images, sounds, videos, fonts, materials**
 
-    图片、声音、视频、字体、材质资源的本地化推荐使用Asset文件配置（LocalizationSourceAsset），将不同语言版本的资源配置按业务模块分类配置在不同的Asset文件中，比如当需要访问某个业务模块的UI时，先加载这个模块当前语言版本的本地化资源，然后再显示UI。
+	The localization of image, sound, video, font, and material resources is recommended to use Asset file configuration (LocalizationSourceAsset). The resource configuration of different language versions is classified by business module and configured in different Asset files. For example, when you need to access the UI of a business module, load the localized resources of the current language version of this module before displaying the UI.
 
-    当然，除了使用Asset文件配置的方式，也可以使用XML等文本方式配置，将资源的加载路径配置在XML文件中，当语言改变时，图片或者声音的路径也会改变，通过视图脚本异步加载资源，然后替换资源，这种方式很灵活但是需要自己写代码来实现加载逻辑，图片、声音、字体等本地化资源可以放在Resources中或者AssetBundle中，也可以是精灵图集等，我无法写一个满足全部功能的脚本，只能提供了从Resources中加载声音或者图片的组件（如：LocalizedAudioSourceInResources.cs），可以参考我的组件实现更多方式。
+	Of course, except to using the Asset file configuration method, you can also use XML and other text methods to configure the resource loading path in the XML file. When the language changes, the path of the picture or sound will also change, and the resource is loaded asynchronously through the view script, then the resource is replaced. This method is very flexible, but you need to write your own code to implement the loading logic. Localized resources such as pictures, sounds, fonts can be placed in Resources or AssetBundle, or sprite atlas etc. I can't code a script to meet all functions, but I provides a component that load sounds or pictures from Resources (such as: LocalizedAudioSourceInResources.cs) as reference. You can refer to my component for more ways.
 
-    如下示例是使用我的Loxodon.Framework.Bundle插件加载音效的代码。
+	The following example is the code for loading sound effects using my Loxodon.Framework.Bundle plugin.
 
         [RequireComponent(typeof(AudioSource))]
         public class LocalizedAudioSource : AbstractLocalized<AudioSource>
@@ -1205,15 +1244,15 @@ XML 格式配置如下:
             }
         }
 
-    下图是使用LocalizedAudioSourceInResources从Resources中加载音效的示例。
+    The following figure is an example of loading sound effects from Resources using LocalizedAudioSourceInResources.
 
     ![](images/Localization_Audio.png)
 
-- **UI尺寸大小、颜色的本地化**
+- **UI size and color localization**
 
-    本地化组件支持Rect、Color、Vector2-4等类型，除了图片、声音、文字的本地化之外，UI视图的尺寸大小、位置、颜色等也可以本地化。特别是UI尺寸的本地化，可以更好的适配不同语言文字长度不一致的需求。
+	The localization component supports types such as Rect, Color, and Vector2-4. In addition to the localization of pictures/sounds/text, the size/position/color of the UI view can also be localized. In particular, the localization of UI size can better adapt to the inconsistent requirements of different language text lengths.
 
-    关于RectTransform的设置与锚点位置有关，以下代码仅仅是一个示例，请根据自己的实际情况修改。
+	The setting of RectTransform is related to the anchor point position. The following code is just an example. Please modify it according to your actual situation.
 
         public class LocalizedRectTransform : AbstractLocalized<RectTransform>
         {
@@ -1238,7 +1277,7 @@ XML 格式配置如下:
             }
         }
 
-    本地化配置如下：
+    The localization configuration is as follows:
 
         <?xml version="1.0" encoding="utf-8"?>
         <resources>
@@ -1249,67 +1288,81 @@ XML 格式配置如下:
           <rect name="button.position2">(100,100,200,60)</rect>
         </resources>
 
-#### 本地化数据绑定器(LocalizedDataBinder)
-使用本地化数据绑定器可以对Text、TextMesh、Image、RawImage、SpriteRenderer、AudioSource、VideoPlayer等等的属性和本地化数据进行批量的绑定，它使用数据绑定服务来工作的，在使用它之前必须初始化数据绑定服务。在有上述UI控件的游戏节点上添加LocalizedDataBinder脚本，就可以对控件的属性进行绑定。具体绑定方式如下图，For参数选择需要绑定的属性，To参数填写本地化数据配表中的Key值。
+#### Localization Data Binder(LocalizedDataBinder)
+
+Localized data binder can carry on the batch quantity of binding for the properites and localized data of Text, TextMesh, Image, RawImage, SpriteRenderer, AudioSource, VideoPlayer etc. It uses the data binding service to work, and it must be initialized before using data binding services. In a game with the above UI components, the components properties can be binding after add LocalizedDataBinder script in node. The specific binding method is shown in the below figure.
 
 ![](images/LocalizedDataBinder.png)
 
-下图是本地化资源，它是通过Localization Source的方式配置的，当然，你也可以使用XML或者CSV的文件格式配置。
+The following diagram shows a localized resource. It is configured in the method of Localization Source. Of course, you can also configure it in XML or CSV file format.
+
 ![](images/LocalizationData.png)
 
+#### Data provider(IDataProvider)
 
-#### 数据提供器(IDataProvider)
+The localization component of the framework supports the use of multiple data formats to configure localized resources. They have different file formats, different directory structures, and even different file search rules. No matter how complicated the situation is, you can use the data provider (IDataProvider) and document parser (IDocumentParser) to unify them, load data through the data provider, and parse resource files through the document parser. In the framework, I provide some default data loaders, which can load localized data from Resources directory or AssetBundle based on the directory rules mentioned in the article. If you need to support more data formats, or to customize file search rules and loading methods, please refer to my code to implement a custom data provider. 
 
-框架的本地化组件支持同时使用多种数据格式来配置本地化资源，它们有不同的文件格式，不同的目录结构，甚至有不同的文件查找规则，无论情况多么复杂，都可以通过数据提供器(IDataProvider)和文档解析器(IDocumentParser)来统一它们，通过数据提供器加载数据，通过文档解析器解析资源文件，在框架中我提供了一些默认的数据加载器，可以从Resources目录或者AssetBundle中根据前文中提到的目录规则来加载本地化数据。如果需要支持更多的数据格式，或者要定制文件查找规则和加载方式，请参考我的代码实现自定义的数据提供器。
-以下的代码是使用默认的数据提供器从Resources/LocalizationTutorials/（教程本地化资源的根目录，目录结构如下图）目录中加载xml和asset格式的文件，xml格式的文件使用DefaultDataProvider加载，它会加载目录中当前语言的所有xml文件，文本文件占用较少的内存，不需要释放它们。asset格式的文件使用DefaultLocalizationSourceDataProvider加载，它的构造函数需要提供具体的asset文件名列表，它只会加载名字列表中的文件，asset文件中配置图片声音等多媒体资源，会占用较多的内存，在使用完毕请从Localization中删除DefaultLocalizationSourceDataProvider来卸载本地化资源。
+The following code uses the default data provider to load the files in xml and asset format from the Resources/LocalizationTutorials/(the root directory of the tutorial localization resources, the directory structure is as shown in the figure below). All xml files of the current language in directory shanll be loaded by DefaultDataProvide, and do not need to release them due to less memory taken. The asset format file is loaded using the DefaultLocalizationSourceDataProvider. It is configured function need provide  a specific asset file name list. And it only loads files in the name list, and configures multimedia resources such as pictures and sounds in the asset file. Please rember to release local resources through delete DefaultLocalizationSourceDataProvider from Localization. 
 ![](images/Localization_dir2.png)
 
     var localization = Localization.Current;
-    localization.CultureInfo = new CultureInfo("en-US"); //设置语言
-    //添加一个默认的XML数据加载器，从Resources/LocalizationTutorials 目录中加载本地化资源
-    //按（zh-CN|zh-TW|zh-HK) > zh > default 的规则加载文件，如果不满足要求可以自定义数据加载器
-    //文本资源不占用太多内存，默认加载当前语言的所有xml文件   
+    localization.CultureInfo = new CultureInfo("en-US"); // set language
+
+    // Add a default XML data loader, load the localized Resources
+    // from the Resources/LocalizationTutorials directory
+
+    // Load file according to the ruler of （zh-CN|zh-TW|zh-HK) > zh > default
+    // if it doesn't meet requirement, you can customize the data loader
+
+    // Text resources don't take up much memory,
+    // and all XML files for the current language are loaded by default
     localization.AddDataProvider(new DefaultDataProvider("LocalizationTutorials", new XmlDocumentParser()));
 
-    //添加一个Asset数据的加载器，从Resources/LocalizationExamples 目录中加载文件名为LocalizationModule.asset的资源
-    //Asset类型的资源请在使用前加载，并且在不需要的时候释放它们
+    // To add an Asset data loader,
+    // and load resource login.asset from the Resources/LocalizationExamples directory
+
+    // Asset type resources should be loaded before use and released when they are not needed
     var provider = new DefaultLocalizationSourceDataProvider("LocalizationTutorials","LocalizationModule.asset");
     localization.AddDataProvider(provider);
 
-    //当数据不在被使用时，删除数据加载器，同时释放内存
+    // When the data is no longer in use, the data loader is removed and memory is freed
     localization.RemoveDataProvider(provider);
 
-#### 获得设备的当前语言
+#### Get the device's current language
 
-在Unity3D较老的版本中，CultureInfo.CurrentCulture是无效的，无论在PC还是移动设备，都获得英文语言信息，所以我提供了Unity的SystemLanguage转CultureInfo的工具Locale，可以通过Locale.GetCultureInfo()来获得当前语言信息，通过Locale.CultureInfo GetCultureInfoByLanguage(SystemLanguage.Chinese)来获得中文的CultureInfo。
-在Unity 2018版本中，使用.net standard 2.0时，我在Android手机上测试，CultureInfo.CurrentCulture是有效的，所以使用2018版本开发的同学可以使用CultureInfo.CurrentCulture来获得当前系统的语言信息。
+In the older version of Unity3D, CultureInfo.CurrentCulture is invalid. Only the English language information can be obtained no matter on the PC or mobile device. So I provide the Locale tool to transfer from SystemLanguage to CultureInfo in Unity. The current language information can be obtained through Locale.GetCultureInfo (). And Chinese CultureInfor can be obtained through Locale.CultureInfo GetCultureInfoByLanguage(SystemLanguage.Chinese). 
 
-#### 使用示例
+In the Unity 2018 with .net standard 2.0, CultureInfo.CurrentCulture is valid while I tested it on an Android phone. You can use CultureInfo.CurrentCulture to get the current system language information with Unity 2018.
 
-前文介绍了本地化组件的一些功能，这里通过示例，我们来了解本地化组件的使用。
+#### Usage example
 
-下面的示例是如何在C#代码中使用本地化功能，通过生成的C#静态类R或者通过Localization类获得本地化字符串。
+The previous article introduced some functions of localized components. Here we use an examples to understand the use of localized components.
+
+The following example is how to use the localization function in C # code, get the localized string through the generated C# static class R or through the Localization class.
 
     var localization = Localization.Current;
-    localization.CultureInfo = CultureInfo.CurrentCulture; //设置语言,老版本用Locale.GetCultureInfo()
+    localization.CultureInfo = CultureInfo.CurrentCulture;
+    // set language, old version can use Locale.GetCultureInfo()
     localization.AddDataProvider(new DefaultDataProvider("LocalizationTutorials", new XmlDocumentParser()));
 
-    //通过Localization的成员方法调用
+    // A member method call via Localization
     string errorMessage = localization.GetText("login.validation.username.error", "Please enter a valid username.");
 
-    //通过生成的静态代码调用（Loxodon/Localization Make 生成C#代码，看上文生成C#代码章节）
+    // Call via generated static code (Loxodon/Localization Make generates C# code,
+    // see Generating C# code section above)
     string loadingMessage = R.startup_progressbar_tip_loading;
 
-    //获得本地化配置的子集，通过子集访问
+    // Get a subset of the localized configuration, accessed through the subset
     ILocalization localizationSubset = localization.Subset("login");
     errorMessage = localizationSubset.GetText("validation.username.error", "Please enter a valid username.");
 
-    //通过数据绑定使用，请使用localization.GetValue()获得ObservableProperty，支持值改变的通知
+    // For data binding use, use localize.getValue () to get an ObservableProperty
+    // that supports notification of value changes
     bindingSet.Bind(target).For(v=>v.text)
         .ToValue(localization.GetValue("login.validation.username.error")).OneWay();
 
 
-配合UI组件使用本地化配置，下面我们模拟一个游戏中语言切换的使用场景，来了解本地化模块的用法。在下图中，红色线框中的英文通过本地化服务来加载和修改，它是通过挂在Text对象上的LocalizedText组件来实现中文和英文切换的。
+Using localized configuration with UI components, let's simulate a scenario of language switching in a game to understand the use of localized modules. In the below figure, the English in the red wireframe is loaded and modified through the localization service. It uses the LocalizedText component hanging on the Text object to switch between Chinese and English.
 
 ![](images/Localization_Example.png)
 
@@ -1323,14 +1376,15 @@ XML 格式配置如下:
         {
             CultureInfo cultureInfo = Locale.GetCultureInfoByLanguage (SystemLanguage.English);
 
-            //创建一个数据提供器，从LocalizationTutorials目录中加载本地化文件
+            // Create a data provider and load the localization file
+            // from the LocalizationTutorials directory
             var dataProvider = new DefaultDataProvider ("LocalizationTutorials", new XmlDocumentParser ())；
 
-            //创建一个本地化服务
+            // Create a localized service
             Localization.Current = Localization.Create (dataProvider, cultureInfo);
             this.localization = Localization.Current;
 
-            //监听下拉列表的改变，在英文和中文间切换
+            // Listen for changes in the drop-down list and switch between English and Chinese
             this.dropdown.onValueChanged.AddListener (OnValueChanged);
         }
 
@@ -1338,15 +1392,15 @@ XML 格式配置如下:
         {
             switch (value) {
             case 0:
-                //设置本地化服务当前语言为英文
+                // Set the current language of the localization service to English
                 this.localization.CultureInfo = Locale.GetCultureInfoByLanguage (SystemLanguage.English);
                 break;
             case 1:
-                //设置本地化服务当前语言为中文
+                // Set the current language of the localization service to Chinese
                 this.localization.CultureInfo = Locale.GetCultureInfoByLanguage (SystemLanguage.ChineseSimplified);
                 break;
             default:
-                //设置本地化服务当前语言为英文
+                // Set the current language of the localization service to English
                 this.localization.CultureInfo = Locale.GetCultureInfoByLanguage (SystemLanguage.English);
                 break;
             }
@@ -1358,9 +1412,9 @@ XML 格式配置如下:
         }
     }
 
-本地化文件配置如下
+The localization file configuration is as follows:
 
-    <!-- 英文版 -->
+    <!-- English Ver -->
     <?xml version="1.0" encoding="utf-8"?>
     <resources>
         <string name="app.name">LoxodonFramework</string>
@@ -1370,7 +1424,7 @@ XML 格式配置如下:
             people reading can be put to death.</string>
     </resources>
 
-    <!-- 中文版 -->
+    <!-- Chinese Ver -->
     <?xml version="1.0" encoding="utf-8"?>
     <resources>
         <string name="app.name">LoxodonFramework</string>
@@ -1380,39 +1434,42 @@ XML 格式配置如下:
     </resources>
 
 
-更多的示例请查看教程 Localization Tutorials.unity
+For more examples, refer to the Localization course in Tutorials.unity
 
-#### 支持CSV格式的本地化插件
+#### Localization plugin supporting CSV format
 
-如果习惯使用Excel的朋友可以下载我的CSV插件，它支持读取CSV文件格式的本地化配置，但是要求Unity版本在2018以上，支持.net 4.x或者.net standard 2.0。
+If you are accustomed to using Excel, welcome to download my CSV plug-in, which supports CSV filereading with localized configuration. This plugin requires that the Unity version is above 2018 and supports .net 4.x or .net standard 2.0.
 
-下载地址：[Loxodon Framework Localization For CSV](https://github.com/vovgou/loxodon-framework/releases)
+Download address：[Loxodon Framework Localization For CSV](https://github.com/vovgou/loxodon-framework/releases)
 
-**配置文件格式如下**
+**The configuration file format is as follows**
 
-- key：配置文件的key，不能为空，此列必须存在。
-- type：配置文件值的类型，此列必须存在。如：字符串类型 string ，整形数组 int-array
-- description:描述，可以为空，并且此列可以省略
-- default：默认值，最好不要为空,如果此列不存在，则会使用值的第一列作为默认列
-- zh:中文配置，zh取值自CultureInfo.TwoLetterISOLanguageName，如果字段为空则使用默认配置
-- zh-CN：中国，简体中文配置,zh-CN取值自CultureInfo.Name，如果字段为空，则使用zh的配置
+- key：The key of the configuration file. It cannot be empty. This column must exist.
+- type：The type of profile value. This column must exist. For example: string type string, integer array int-array
+- description:description, can be empty, and this column can be omitted
+- default：the default value, it is best not to be empty, if this column does not exist, the first column of the value will be used as the default column
+- zh:Chinese configuration, the value of zh is taken from CultureInfo.TwoLetterISOLanguageName, if the field is empty, the default configuration is used
+- zh-CN：China, Simplified Chinese configuration, zh-CN takes value from CultureInfo.Name, if the field is empty, the configuration of zh is used
 
-以上只有key列和type列是必须存在的，其他可以根据实际情况添加或者省略。
+Only the key column and the type column are necessary, others can be added or omitted according to the actual situation.
 
-**关于值的本地化查询规则是根据System.Globalization.CultureInfo类的TwoLetterISOLanguageName和Name字段来查询的。
-优先按CultureInfo.Name查询，如果不存在则使用CultureInfo.TwoLetterISOLanguageName查询，最后才会使用默认值，比如下图中，如果当前语言是zh-CN的话，优先使用zh-CN的配置，如果不存在zh-CN的列或者zh-CN配置为空，则使用zh列的配置，如果zh列不存在或者字段为空则使用默认列的配置。**
+**The localization query rules for values are queried based on the TwoLetterISOLanguageName and Name fields of the System.Globalization.CultureInfo class. Query by CultureInfo.Name first. If it does not exist, use CultureInfo.TwoLetterISOLanguageName to query, then the default value will be used.
+
+For example, suppose the current language is zh-CN, the configuration of zh-CN will be used first. If the -CN column or zh-CN configuration is empty, the configuration of the zh column is used. If the zh column does not exist or the field is empty, the configuration of the default column is used.**
 
 ![](images/csv.png)
 
-**文件编码**
+**File encoding**
 
- 如果文件中包含中文，请确保CSV文件使用UTF-8编码，否则在文件转换时可能出现乱码，使用WPS从excel文件导出为csv文件时，请重点检查编码格式是否为UTF-8编码(可以使用记事本或者EditPlus查看)。
+If file contents Chinese, please make sure use UTF-8 encoding for CSV file. otherwise
 
-**支持类型和数组的表示**
+If the file contains Chinese, please make sure that the CSV file using the utf-8 encoding, otherwise when the file conversion may be garbled words. While use the WPS export Xls file to CSV file, please review whether coding format for utf-8 encoding (can use notepad or EditPlus viewer).
 
-CSV配置同样支持上一节中XML配置所支持的所有基本数据类型，支持单元格内换行符，唯一不同的是CSV文件中使用逗号分隔符来支持数组类型，如下表所示。
+**Supported type and array representation**
 
-**注意：数组使用半角逗号分隔，在半角的双引号、单引号、小括号()、中括号[]、大括号{}、尖括号<>之间的逗号会被忽略，如数组的字符串中有逗号，请使用双引号或者单引号将字符串引起来,否则在数组分隔时会出错**
+The CSV configuration also supports all the basic data types supported by the XML configuration in the previous section. The only difference is that the CSV file uses a comma separator to support the array type, as shown in the following table.
+
+**Note: Arrays are separated by commas, and commas between double quotes, single quotes, brackets (), brackets [], braces {}, and angle brackets <> are ignored, as in the array string There are commas, please use double or single quotes to enclose the string, otherwise an error will occur when the array is separated**
 
 | key | type | us-EN |
 | :------| ------: | :------: |
@@ -1421,120 +1478,126 @@ CSV配置同样支持上一节中XML配置所支持的所有基本数据类型�
 | positions | vector3-array | (0,1,1.2),(2,2,0),(1.3,0.5,5) |
 | colors | color-array | #FF0000,#00FF00 |
 
-**XML和CSV的相互转换**
+**Conversion between XML and CSV**
 
-XML的配置文件和CSV的配置文件可以相互转换，但是对于数组类型的配置需要注意，在CSV中是使用","分割的，而在XML中是<item>标识分割的，在<item></item>之间如果包含了","转换为csv文件格式时可能出错。
+The XML configuration file and the CSV configuration file can be converted to each other, but you need to pay attention to the configuration of the array type. In the CSV, "," is used for division, and it is used to identify the division in XML. There may be an error while converting from "," to csv file format.
 
-选择XML配置文件的根目录，右键选择Loxodon/Xml To Csv 命令，会自动将目录下的所有xml文件转换为csv格式的文件，XML中不同语言版本会合并到同一个csv文件中。同样，CSV文件也可以转换为XML文件，如果CSV文件中包含多个语言的配置版本，会被拆分成多个XML文件。
+Select the root directory of the XML configuration file, right-click and select the Loxodon/Xml To Csv command, all xml files in the directory will be automatically converted into csv format files, and different language versions in XML will be combined into the same csv file. Similarly, the CSV file can also be converted into an XML file. If the CSV file contains configuration versions in multiple languages, it will be split into multiple XML files.
 
 ![](images/xml2csv.png)
 
-生成csv文件如下
+Generate csv file as follows
 
 ![](images/xml2csv2.png)
 
-**文件示例**
+**Sample of file**
 
-CSV源文件
+CSV source file
 
 ![](images/csv_source.png)
 
-转换为XML文件格式后的中文本地化文件（魔兽世界、星际争霸、帝国时代后面的换行符仍然存在，只是不可见）。
+Localized Chinese file while is converted to XML file format (the newline character after World of Warcraft, Starcraft, Age of Empires still exists, but is not visible).
 
 ![](images/csv2xml.png)
 
-### 日志系统
 
-框架提供了一个可分级的日志系统，它支持ALL、DEBUG、INFO、WARN、ERROR、FATAL等多个级别，在项目在开发阶段和发布上线可以使用不同的日志打印级别。
+### Logging system
 
-日志系统我提供了一个Unity3D的Debug版本的实现，它基本满足了一般的开发和调试需求，但是如果需要更强的日志功能，比如打印日志到文件系统，移动终端通过局域网将日志打印到电脑等，可以下载我的日志插件[Loxodon.Framework.Log4Net](https://github.com/vovgou/loxodon-framework.git?path=Loxodon.Framework.Log4Net)，它是一个用Log4Net实现的插件，功能非常强大。
+The framework provides a scalable logging system, which supports ALL, DEBUG, INFO, WARN, ERROR, FATAL and other levels. Different levels of log can be used to print during the development phase and release of the project.
 
-默认日志系统的使用示例
+I provide a debug version of Logging system in Unity3D, which basically meets general development and debugging needs, but if more powerful logging functions are needed, such as printing logs to a file system, mobile terminals printing logs to a computer via a LAN, etc. You can download my log plugin [Loxodon.Framework.Log4Net](https://github.com/vovgou/loxodon-framework.git?path=Loxodon.Framework.Log4Net), which is a plugin implemented under Log4Net, which is very powerful.
 
-    //设置默认日志系统的日志级别，默认日志工厂自动初始化
+Example of using the default logging system
+
+    // Set the logging level of the default logging system.
+    // Default log factories are automatically initialized
     LogManager.Default.Level = Level.DEBUG
 
-    //如果是一个自定义的日志实现，可以如下方式来初始化
+    // If it is a custom logging implementation, it can be initialized as follows
     DefaultLogFactory factory = new DefaultLogFactory();
     factory.Level = Level.ALL
     LogManager.Registry(factory)
 
-    //为类AsyncResult，定义一个ILog
+    // Define an ILOG for class AsyncResult
     private static readonly ILog log = LogManager.GetLogger(typeof(AsyncResult));
 
-    //打印日志
+    // Print log
     log.DebugFormat("My name is {0}",name)
 
-### StreamingAssets目录文件读取（Android）
+### StreamingAssets dirctory file reading (Android)
 
-在Android平台上，StreamingAssets目录在apk压缩包中，所以无法通过C#文件系统的API直接访问。请使用我的 Loxodon.Framework.Utilities.FileUtil替换C#的File类读取文件，我提供了JNI调用java接口的方式访问，具体实现在FileUtil.Android.cs中，它的局限是只能读apk中的文件，无法读取obb文件中的资源。如果拆分了obb包，请使用FileUtil.Compression.cs 或者 FileUtil.IonicZip.cs 中的实现。FileUtil.Compression.cs 使用的是.net standard 2.0 中的自带的解压功能实现，需要Unity2018及以上版本。FileUtil.IonicZip.cs是使用IonicZip的压缩库实现，使用.net 3.5的库请使用这个版本，使用该版本需要自己找IonicZip.dll放入项目，并且在Unity项目中配置宏定义IONIC_ZIP。
+On the Android platform, the StreamingAssets directory is in the apk compressed package, so it cannot be accessed directly through the API of the C # file system. Loxodon.Framework.Utilities.FileUtil can be used to replace the C # File class to read these files. I also provide JNI to call the java interface to access it. The specific implementation is in FileUtil.Android.cs. File, but it can only read resources in apk file and can not read resources in obb file. If the obb package is split, use the implementation in FileUtil.Compression.cs or FileUtil.IonicZip.cs. FileUtil.Compression.cs uses the native decompression function in .net standard 2.0 to implement, which needs Unity2018 or above. FileUtil.IonicZip.cs is implemented using IonicZip's compression library, and please choose this version under the .net 3.5 library. To use this version, you need to find and copy IonicZip.dll in your project and configure the macro definition IONIC_ZIP in the Unity project.
 
-### 线程/协程异步结果和异步任务
+### Thread/Coroutine asynchronous results and asynchronous tasks
 
-为了方便协程和线程的异步调用，我根据Future/Promise的设计模式，设计一组异步结果、异步任务，在使用时我们可以通过同步的方式来获得任务的执行结果，也可以通过回调的方式来获得任务的结果，跟随下面的示例，我们来了解异步结果的使用。
+In order to facilitate the asynchronous calling of coroutines and threads, I designed a set of asynchronous results and asynchronous tasks according to the design pattern of Future / Promise. When using them, we can obtain the task execution results in a synchronous manner or through a callback. To get the results of the task, following the example below, let's understand the use of asynchronous results.
 
 #### AsyncResult
 
-利用AsyncResult，我们来创建一个可以取消的协程任务，并分别通过同步阻塞的方式和回调的方式来获得执行结果。
+Using AsyncResult, let's create a coroutine task that can be canceled, and obtain the execution result by synchronous blocking and callback respectively.
 
     public class AsyncResultExample : MonoBehaviour
     {
 
         protected IEnumerator Start ()
         {
-            //********启动任务，同步方式调用示例***********//
+            //********Start the task and invoke the example synchronously***********//
             IAsyncResult<bool> result = StartTask();
 
-            //等待任务完成，result.WaitForDone ()函数返回一个迭代器IEnumerator
+            // Waiting for the task to complete,
+            // the result.waitForDone () function returns an iterator, iEnumerator
             yield return result.WaitForDone ();
 
             if(r.Exception !=null)
             {
-                Debug.LogFormat("任务执行失败：{0}",r.Exception);
+                Debug.LogFormat("Task fault：{0}",r.Exception);
             }
             else
             {    
-                Debug.LogFormat("任务执行成功 result = {0}",r.Result);
+                Debug.LogFormat("Task success result = {0}",r.Result);
             }
 
 
-            //********启动任务，回调方式调用示例***********//
+            //********Start the task and invoke the example with a callback***********//
             result = StartTask();
             result.Callbackable().OnCallback((r) =>
             {
                 if(r.Exception !=null)
                 {
-                    Debug.LogFormat("任务执行失败：{0}",r.Exception);
+                    Debug.LogFormat("Task fault：{0}",r.Exception);
                 }
                 else
                 {    
-                    Debug.LogFormat("任务执行成功 result = {0}",r.Result);
+                    Debug.LogFormat("Task success result = {0}",r.Result);
                 }
             });
 
         }
 
-        //创建一个任务
+        // Creat a task
         public IAsyncResult<bool> StartTask()
         {
-            //创建一个异步结果，参数cancelable = true，支持取消操作
+            // Create an asynchronous result with cancelable = true that supports cancellation
             AsyncResult<bool> result = new AsyncResult<bool> (true);
 
-            //启动任务
+            // Task start
             this.StartCoroutine (DoTask (result));
 
             return result;
         }
 
         /// <summary>
-        /// 模拟一个任务
+        /// Simulate a task
         /// </summary>
         /// <returns>The task.</returns>
         /// <param name="promise">Promise.</param>
         protected IEnumerator DoTask (IPromise<bool> promise)
         {
             for (int i = 0; i < 20; i++) {
-                //如果外部调用了AsyncResult.Cancel()函数，则这里的IsCancellationRequested = true，请求取消任务
+
+                // If the asyncResult.cancel () function is called externally,
+                // then IsCancellationRequested = true here,
+                // requesting the cancellation of the task
                 if (promise.IsCancellationRequested) {        
                     promise.SetCancelled ();
                     yield break;
@@ -1542,17 +1605,17 @@ CSV源文件
                 yield return new WaitForSeconds (0.5f);
             }
 
-            //执行完成必须设置结果
+            // The result must be set when the execution is complete
             promise.SetResult (true);
         }
     }
 
 #### ProgressResult
 
-ProgressResult与AsyncResult功能类似，只是增加了任务进度，下面我来看示例。
+The ProgressResult is similar to the AsyncResult function, except that the task progress is increased. Let me take an example.
 
     /// <summary>
-    /// 任务进度
+    /// Task schedule
     /// </summary>
     public class Progress
     {
@@ -1566,16 +1629,16 @@ ProgressResult与AsyncResult功能类似，只是增加了任务进度，下面�
     {
         protected void Start()
         {
-            //开始一个任务
+            // start a task
             IProgressResult<Progress, string> result = StartTask();
 
-            //打印任务进度
+            // print task schedule
             result.Callbackable().OnProgressCallback(progress =>
             {
                 Debug.LogFormat("Percentage: {0}% ", progress.Percentage);
             });
 
-            //监听任务结果
+            // listen task result
             result.Callbackable().OnCallback(r =>
             {
                 Debug.LogFormat("IsDone:{0} Result:{1}", r.IsDone, r.Result);
@@ -1592,7 +1655,7 @@ ProgressResult与AsyncResult功能类似，只是增加了任务进度，下面�
         }
 
         /// <summary>
-        /// 模拟一个有进度的任务
+        /// Simulate a progressive task
         /// </summary>
         /// <returns>The task.</returns>
         /// <param name="promise">Promise.</param>
@@ -1618,7 +1681,7 @@ ProgressResult与AsyncResult功能类似，只是增加了任务进度，下面�
                 yield return new WaitForSeconds(0.01f);
             }
 
-            //执行完成必须设置结果
+            // The result must be set when the execution is complete
             promise.SetResult(buf.ToString());
         }
 
@@ -1626,7 +1689,7 @@ ProgressResult与AsyncResult功能类似，只是增加了任务进度，下面�
 
 #### AsyncTask
 
-异步任务是对一个线程任务或者一个协程任务的封装，将一个迭代器IEnumerator传入AsyncTask可以创建一个协程任务，或者将一个委托函数传入，可以创建一个后台线程执行的任务。根据任务执行过程，将一个任务拆分成执行前、执行成功后/执行失败后、执行结束几个阶段，在每一个阶段中都可以通过一个委托回调来注册自己的代码块。下面的示例中，我们来看看怎么创建一个协程任务。
+An asynchronous task is an encapsulation of a thread task or a coroutine task. Passing an iterator IEnumerator to AsyncTask can create a coroutine task, or passing a delegate function to create a task that a background thread executes. According to the task execution process, a task is divided into several stages before execution, after execution is successful / after execution fails, and execution ends. In each stage, you can register your own code block through a delegate callback. In the following example, let's see how to create a coroutine task.
 
     public class AsyncTaskExample : MonoBehaviour
     {
@@ -1634,33 +1697,33 @@ ProgressResult与AsyncResult功能类似，只是增加了任务进度，下面�
         {
             AsyncTask task = new AsyncTask(DoTask(), true);
 
-            /* 开始任务 */
+            /* Start task */
             task.OnPreExecute(() =>
             {
-                //任务执行前调用
+                // Invoked before the task executes
                 Debug.Log("The task has started.");
             }).OnPostExecute(() =>
             {
-                //任务成功执行后调用
+                // Invoked after the task executes
                 Debug.Log("The task has completed.");/* only execute successfully */
             }).OnError((e) =>
             {
-                //任务执行失败调用
+                // The task failed to execute the call
                 Debug.LogFormat("An error occurred:{0}", e);
             }).OnFinish(() =>
             {
-                //任务执行完毕，无论成功失败，都会调用
+                // When the task completes, it will be called whether it succeeds or fails
                 Debug.Log("The task has been finished.");/* completed or error or canceled*/
             }).Start();
 
-            //等待任务结束
+            // wait task finish
             yield return task.WaitForDone();
 
             Debug.LogFormat("IsDone:{0} IsCanceled:{1} Exception:{2}", task.IsDone, task.IsCancelled, task.Exception);
         }
 
         /// <summary>
-        /// 模拟一个任务的执行
+        /// Simulate the execution of a task
         /// </summary>
         /// <returns>The task.</returns>
         /// <param name="promise">Promise.</param>
@@ -1676,36 +1739,36 @@ ProgressResult与AsyncResult功能类似，只是增加了任务进度，下面�
 
 #### ProgressTask
 
-ProgressTask与AsyncTask功能类似，只是增加了任务进度，同样ProgressTask既可以创建一个协程任务，也可以创建一个后台线程的任务。
+ProgressTask is similar to AsyncTask in that it only increases the task progress. Similarly, ProgressTask can create a coroutine task or a background thread task.
 
     public class ProgressTaskExample : MonoBehaviour
     {
         protected IEnumerator Start()
         {
-            //创建一个任务，这个任务将在一个后台线程中执行
+            // Create a task that will be executed in a background thread
             ProgressTask<float, string> task = new ProgressTask<float, string>(
                     new Action<IProgressPromise<float, string>>(DoTask), false, true);
 
-            /* 开始一个任务 */
+            /* Start a task */
             task.OnPreExecute(() =>
             {
-                //在任务执行前调用
+                // Called before the task executes
                 Debug.Log("The task has started.");
             }).OnPostExecute((result) =>
             {
-                //在任务成功执行后调用
+                // Called after successful execution of the task
                 Debug.LogFormat("The task has completed. result:{0}", result);/* only execute successfully */
             }).OnProgressUpdate((progress) =>
             {
-                //任务执行的进度
+                // The progress of task execution
                 Debug.LogFormat("The current progress:{0}%", (int)(progress * 100));
             }).OnError((e) =>
             {
-                //在任务执行失败后调用
+                // Called after the task failed to execute
                 Debug.LogFormat("An error occurred:{0}", e);
             }).OnFinish(() =>
             {
-                //任务执行完毕，无论成功失败，都会调用
+                // When the task completes, it will be called whether it succeeds or fails
                 Debug.Log("The task has been finished.");/* completed or error or canceled*/
             }).Start();
 
@@ -1715,7 +1778,8 @@ ProgressTask与AsyncTask功能类似，只是增加了任务进度，同样Progr
         }
 
         /// <summary>
-        /// 模拟一个任务，这不是一个迭代器，这将会在一个后台线程中执行
+        /// To simulate a task, this is not an iterator,
+        /// this will be executed in a background thread
         /// </summary>
         /// <returns>The task.</returns>
         /// <param name="promise">Promise.</param>
@@ -1753,7 +1817,7 @@ ProgressTask与AsyncTask功能类似，只是增加了任务进度，同样Progr
 
 #### CoroutineTask
 
-在C# 4.0之前需要执行一个复杂的异步操作时，一般都使用线程池技术来执行一个任务。在C# 4.0中引人了Task（System.Threading.Tasks.Task）机制，它提供了更为方便和简洁的API，为保持Unity3D协程异步任务和线程异步任务Task用法一致，我实现了CoroutineTask类，它的API基本上和Task是一致的，唯一的区别就是它执行的是协程异步任务，它的所有任务都是在主线程中执行。
+Before C # 4.0, you needed to perform a complex asynchronous operation, generally using thread pool technology to perform a task. Introduced the Task (System.Threading.Tasks.Task) mechanism in C # 4.0, which provides a more convenient and concise API. In order to keep Unity3D coroutine asynchronous tasks and thread asynchronous tasks Task consistent, I implemented the CoroutineTask class Its API is basically the same as Task. The only difference is that it executes coroutine asynchronous tasks, and all its tasks are executed in the main thread.
 
     public class CoroutineTaskExample : MonoBehaviour
     {
@@ -1801,15 +1865,15 @@ ProgressTask与AsyncTask功能类似，只是增加了任务进度，同样Progr
 
     }
 
-更多的示例请查看教程 Basic Tutorials.unity
+For more examples, refer to the Basic Tutorials.unity
 
 ### Async & Await
 
-#### C# 的 async & await
+#### async & await in C#
 
-Unity2017发布后，使用 .Net 4.x 或者 .Net Standard 2.0库，已经可以使用C#的新特性async和await。框架为IEnumerator、YieldInstruction、CustomYieldInstruction、AsyncOperation、IAsyncResult、CoroutineTask等等扩展了GetAwaiter()函数，以支持async-await特性。同时增加WaitForMainThread和WaitForBackgroundThread类用来切换代码片段的工作线程。
+Since the release of Unity2017, it is already possible to use the new C# features of async and await using.NET 4.x or.NET Standard 2.0 libraries. The framework extends the GetAwaiter() function for iEnumerator, YieldinFormaldefference, CustomYieldinFormaldefference, AsyncOperation, IAsyncResult, CoroutInetAsk and so on to support the async-await feature. Also add WaitForMainThread and WaitForBackgroundThread classes to switch worker threads for code fragments.
 
-示例一，async和await使用方式
+Example one: async and await using method
 
     public class AsyncAndAwaitExample : MonoBehaviour
     {
@@ -1865,9 +1929,11 @@ Unity2017发布后，使用 .Net 4.x 或者 .Net Standard 2.0库，已经可以�
         }
     }
 
-示例二，在函数中，主线程和后台线程的可以通过WaitForBackgroundThread和WaitForMainThread切换，不同的代码片段可以执行在不同的线程中。
+Example two: Within the function, the main thread and background thread can be switched between WaitForBackgroundThread and WaitForMainThread, and different code fragments can be executed in different threads.
 
-    using Loxodon.Framework.Asynchronous;//扩展函数GetAwaiter()所在命名空间
+    using Loxodon.Framework.Asynchronous;
+    //Extends the namespace in which the GetAwaiter() function resides
+
     using System.Threading;
     using System.Threading.Tasks;
     public class AsyncAndAwaitSwitchThreadsExample : MonoBehaviour
@@ -1899,13 +1965,14 @@ Unity2017发布后，使用 .Net 4.x 或者 .Net Standard 2.0库，已经可以�
         }
     }
 
-更多的示例请查看教程 Async & Await Tutorials.unity
+See Async & Await Tutorials. Unity for more examples
 
-#### Task转Unity协程
+#### Coroutine from Task to Unity
 
-框架为Task扩展了AsCoroutine()函数，支持Task转为Unity的协程，请看示例。
+The framework extends the AsCoroutine() function for tasks to support the coroutine from Task to Unity. See the below example.
 
-    using Loxodon.Framework.Asynchronous;//扩展函数AsCoroutine()所在命名空间
+    using Loxodon.Framework.Asynchronous;
+    //Extends the namespace in which the AsCoroutine() function resides
     public class TaskToCoroutineExample : MonoBehaviour
     {
         IEnumerator Start()
@@ -1932,25 +1999,27 @@ Unity2017发布后，使用 .Net 4.x 或者 .Net Standard 2.0库，已经可以�
         }
     }
 
-#### Lua的async & await
+#### async & await in Lua
 
-为了保持Lua开发与C#开发同步,在Lua中我也同样增加了async & await的支持，并且确保C#和Lua可以相互调用。
+In order to keep Lua development in sync with C# development, I have also added support for async & await in Lua, and made sure that C# and Lua can call each other.
 
-Lua中async是一个函数，async只能有一个输入参数，而且必须是一个函数，async将输入的函数包装为一个lua协程，返回值是一个被包装后的函数。async的输入函数可以是有参数的，也可以是无参数的函数，函数可以有一个或者多个返回值，也可以无返回值。
+Async is a function in Lua, which can only take one input parameter and must be a function. Async wraps the input function as a Lua coroutine and returns a wrapped function. An async input function can be either an argument or a no-argument function. The function can have one or more return values or no return values.
 
-await同样也是一个函数，await函数的输入参数必须是一个AsyncTask对象，或者是任何一个实现了GetAwaiter()函数的异步结果，不管是C#的对象还是lua对象都支持，所以无论是C#的Task、UniTask还是Unity的异步结果，都可以作为await的输入参数。await函数会监听异步结果的回调，同时挂起当前协程，当异步任务完成，回调后会触发协程继续执行。await同样支持无返回值，单个返回值或者多个返回值的异步结果。
+Await is a function in Lua. The input parameter of await must be an AsyncTask object, or any asynchronous result that implements getAwaiter() function. Both C# objects and Lua objects are supported, so the input parameters of await can be from not only Task and UniTask in C# but also asynchronous rusults in  Unity. The await function shanll listens for the callback of the asynchronous result and suspends the current coroutine. When the asynchronous task completes, the callback will trigger the coroutine to continue execution. Await also supports asynchronous results with no return value, single return value or multiple return values.
 
-async & await函数定义在AsyncTask模块中，只要在lua文件中通过require导入AsyncTask模块，即可使用
+The Async & await function is defined in the AsyncTask module, and which can be used after the AsyncTask module is imported in the Lua file via require.
 
-下面请看示例，将下面的lua类挂在LuaBehaviour上，通过LuaBehaviour自动调用start函数。
+For an example, the following Lua class is hanged under LuabeHaviour and automatically call the start function through LuabeHaviour.
 
     require("framework.System")     
-    local AsyncTask = require("framework.AsyncTask") --导入AsyncTask模块，同时导入了 async、await、try 函数
+    local AsyncTask = require("framework.AsyncTask")
+    -- Import the AsyncTask module and import the async, await, and try functions
 
     local M=class("Example",target)    
 
-    --定义position函数，输入参数是xyz，返回AsyncTask异步对象
-    --async支持多个返回值的函数
+    -- Define the position function with input parameter xyz
+    -- and return the AsyncTask asynchronous object
+    -- Async supports functions with multiple return values
     M.position = async(function(x,y,z)
 		return x/1000.0,y/1000.0,z/1000.0
 	end)
@@ -1958,11 +2027,12 @@ async & await函数定义在AsyncTask模块中，只要在lua文件中通过requ
     M.start = async(function(self)		
 		await(AsyncTask.Delay(1000)) --Delay 1000 milliseconds
 
-		local x,y,z = await(M.position(1200,500,240)) --异步调用position函数，返回x,y,z
+		local x,y,z = await(M.position(1200,500,240))
+		-- Call position function asynchronously, returning x,y, and z
 
 		printf("x=%s y=%s z=%s",x,y,z)		
 
-		--异步调用Resources.LoadAsync
+		-- call Resources.LoadAsync asynchronously
 		local goTemplate = await(CS.UnityEngine.Resources.LoadAsync("Prefabs/Cube",typeof(CS.UnityEngine.GameObject)))
 
 		local go = GameObject.Instantiate(goTemplate)
@@ -1970,11 +2040,11 @@ async & await函数定义在AsyncTask模块中，只要在lua文件中通过requ
 		go.transform.localPosition = CS.UnityEngine.Vector3.zero;
 	end)
 
-#### C# 调用Lua的async函数
+#### C\# call async function of Lua
 
-在C#运行时，我实现了ILuaTask接口，在C#方可以很方便的将AsyncTask对象自动转换为ILuaTask对象，方便C#调用。
+I have implemented the Iluatask interface in C#, which can automatically convert from the AsyncTask object to Iluatask object.
 
-如上示例中的M.start函数，执行start()将会返回一个AsyncTask的lua对象，请看下面的C#调用代码。
+Start() returns an AsyncTask Lua object. refer the below C# code.
 
     public class LuaBehaviour : MonoBehaviour, ILuaExtendable
     {
@@ -1986,7 +2056,8 @@ async & await函数定义在AsyncTask模块中，只要在lua文件中通过requ
             ...
 
             metatable = (LuaTable)result[0];
-            //调用lua的start函数，此函数可以是async包装的异步函数，也可以是普通函数
+            // Call start function of Lua.
+            // This function can be either an asynchronous function wrapped by async or a normal function
             onStart = metatable.Get<Func<MonoBehaviour, ILuaTask>>("start");
         }
 
@@ -1994,7 +2065,8 @@ async & await函数定义在AsyncTask模块中，只要在lua文件中通过requ
         {
             if (onStart != null)
             {
-                //start是async包装的异步函数则会返回ILuaTask对象，否则返回null
+                // if start is an asynchronous function wrapped by async,
+                // it will return the Iluatask object, otherwise it will return null
                 ILuaTask task = onStart(this);
                 if (task != null)
                     await task;
@@ -2002,82 +2074,87 @@ async & await函数定义在AsyncTask模块中，只要在lua文件中通过requ
         }
     }
 
-#### Lua的try / catch / finally
+#### try/catch/finally of Lua
 
-为配合async和await的使用，使用try函数包装了lua的xpcall函数，以方便在lua函数中捕获异常。
+In conjunction with async and await, we wrap Lua's xpcall functions with a try function to catch exceptions in Lua's functions.
 
-try函数的输入参数一个lua表，起结构如下，t[0]是主函数，t.catch是catch函数，t.finally是finally函数
+The input parameters of the try function are a Lua table with the following structure: t[0] is the main function, t.Catch is the catch function, and t.fupward is the finally function.
+
 
 	{
 		function()
-			--这是主函数
+			--this is main function.
 		end,
 		catch=function(e)
-			--这是catch函数
+			--this is catch function
 		end,
 		finally =function()
-			--这是finally函数
+			--this is finally function
 		end			
 	}
 
-try/catch的示例
+example of try/catch
 
     local position = async(function(x,y,z)
 
-        --try 实际是一个函数，如果需要返回值则在try之前加return，否则不需要加return
+        --try is a function. If the return value is required, add return before try;
+        --Otherwise, the return is not required to be added.
 
 		return try{
 			function()
-				--这是主函数
+				--this is main function.
 				error("This a test,throw an exception")				
 				return x/1000.0,y/1000.0,z/1000.0
 			end,
 			catch=function(e)
-				--这是catch函数
+				--this is catch function
 				printf("Catch exception:%s",e)
-				return 0,0,0 --发生异常，返回默认值
+				return 0,0,0 --The default value is returned when an exception occurs
 			end,
 			finally =function()
-				--这是finally函数
+				--this is finally function
 				print("Execute the finally block")
 			end			
 		}		
 	end)
 
-### 线程/协程执行器
-在Unity3d逻辑脚本的开发中，是不支持多线程的，所有的UnityEngine.Object对象，都只能在主线程中访问和修改，但是在游戏开发过程中，我们很难避免会使用到多线程编程，比如通过Socket连接从网络上接受数据，通过多线程下载资源，一些纯计CPU计算的逻辑切入到后台线程去运算等等。这里就会面临一个线程切换的问题。所以在Loxodon.Framework框架中，我设计了一个线程和协程的执行器配合前文中的任务结果来使用，它能够很方便的将任务切换到主线程执行，也能很方便的开启一个后台线程任务。
 
-#### 执行器(Executors)
+### Thread/Coroutine Executor
+
+In the development of Unity3d logic scripts, multi-threading is not supported. All UnityEngine.Object objects can only be accessed and modified in the main thread. However, during game development, it is difficult to avoid using multi-threaded programming. For example, it accepts data from the network through a Socket connection, downloads resources through multiple threads, and some pure CPU calculation logic is switched to a background thread to perform operations. There will be a problem of thread switching. So in the Loxodon.Framework framework, I designed a thread and coroutine executor to be used with the task results in the previous article. It can easily switch the task to the main thread for execution, and it can also easily start a background thread task.
+
+#### Executors
 
     public class ExecutorExample : MonoBehaviour
     {
 
         IEnumerator Start()
         {
-            //在后台线程中异步运行一个任务
+            //Run a task asynchronously in a background thread
             Executors.RunAsync(() =>
             {
                 Debug.LogFormat("RunAsync ");
             });
 
-            //在后台线程中异步运行一个任务
+            //Run a task asynchronously in a background thread
             Executors.RunAsync(() =>
             {
-                //睡眠1000毫秒
+                //sleep 1000 micro second
                 Thread.Sleep(1000);
 
-                //从后台线程切换到主线程中，
-                //waitForExecution = true，当前函数直到主线程执行完后才返回
+                //Switch from the background thread to the main thread,
+                //waitForExecution = true，the current function can be return
+                //until main thread execute complete
                 Executors.RunOnMainThread(() =>
                 {
                     Debug.LogFormat("RunOnMainThread Time:{0} frame:{1}", Time.time, Time.frameCount);
                 }, true);
             });
 
-            //运行一个协程任务
+            //Run a coroutine task
             IAsyncResult result = Executors.RunOnCoroutine(DoRun());
 
-            //等待任务完成
+            //waiting for task complete
             yield return result.WaitForDone();
         }
 
@@ -2091,29 +2168,30 @@ try/catch的示例
         }
     }
 
-#### 定时任务执行器(IScheduledExecutor)
+#### Scheduled Task Executor(IScheduledExecutor)
 
-在本框架中提供了一个线程的定时任务执行器(ThreadScheduledExecutor)和一个Unity3D协程的定时任务执行器(CoroutineScheduledExecutor),下面我们以线程的定时任务执行器为例，来介绍它的用法。
+In this framework, a threaded timed task executor (ThreadScheduledExecutor) and a Unity3D coroutine timed task executor (CoroutineScheduledExecutor) are provided. Below we take the threaded timed task executor as an example to introduce its usage.
 
-    //创建并启动一个线程的定时任务执行器
+    //Creates and starts a thread's timer task executor
     var scheduled = new ThreadScheduledExecutor();
     scheduled.Start();
 
-    //延时1000毫秒后执行，以固定频率，每隔2000毫秒，打印一句“This is a test.”
+    //After a delay of 1000 micro seconds,
+    //print "This is a test." every 2000 micro seconds at a fixed frequency.
     IAsyncResult result = scheduled.ScheduleAtFixedRate(() =>
     {
         Debug.Log("This is a test.");
     }, 1000, 2000);
 
 
-#### 可拦截的迭代器(InterceptableEnumerator)
+#### Interceptable Enumerator(InterceptableEnumerator)
 
-在Unity3D的协程中，如果发生异常，是无法捕获到异常的，try catch不允许跨yield使用，finally也不能确保代码块在协程异常结束时还能被执行，所以很多时候无法知道一个协程是否正常执行结束，出现错误也不方便查找原因，根据Unity3D协程其本质是一个迭代器的原理，我设计了一个可以在协程执行过程中注入代码块，捕获异常的可拦截迭代器。使用InterceptableEnumerator对原迭代器进行包装，就可以捕获到协程代码执行异常，并且无论协程是否正常结束，都可在协程退出前插入一个代码块，确保这个代码块一定会在协程结束时执行。在我的Executors中，我就是利用InterceptableEnumerator来确保任务正常结束的，无论协程执行成功或者异常我都能通过注册的Finally语句块来设置AsyncResult的结果，确保AsyncResult.IsDone等于true，不会造成任务卡死。
+In Unity3D coroutines, if an exception occurs, it is impossible to catch the exception. Try catch is not allowed to be used across yield, finally cannot ensure that the code block can still be executed when the coroutine ends abnormally, so it is often impossible to know a coroutine. It is not convenient to find the cause if the program execution ends normally. According to the principle that the Unity3D coroutine is an iterator, I designed a interceptable iterator that can inject code blocks during the execution of the coroutine and catch exceptions. Using InterceptableEnumerator to wrap the original iterator, you can capture the execution exception of the coroutine code, and no matter whether the coroutine ends normally, you can insert a code block before the coroutine exits, ensuring that this code block will definitely be at the end of the coroutine. carried out. In my Executors, I use the InterceptableEnumerator to ensure that the task ends normally. No matter whether the coroutine is executed successfully or abnormally, I can set the result of the AsyncResult by registering the Finally block. Ensure that AsyncResult.IsDone is equal to true, which will not cause the task Stuck.
 
-InterceptableEnumerator支持条件语句块，可以在外部插入一个条件语句块，控制协程逻辑或中止协程。异常语句块，可以捕获到协程异常，Finally语句块，确保协程结束一定会调用这个语句块。下面我们来看看示例。
+InterceptableEnumerator supports conditional statement blocks. You can insert a conditional statement block outside to control the coroutine logic or abort the coroutine. Exception statement block, you can catch coroutine exceptions, Finally statement block, to ensure that the end of the coroutine will call this statement block. Let's take a look at an example.
 
     /// <summary>
-    /// 这是一个迭代器的包装函数
+    /// This is the wrapper function for an iterator
     /// </summary>
     protected static InterceptableEnumerator WrapEnumerator(IEnumerator routine, IPromise promise)
     {
@@ -2123,10 +2201,13 @@ InterceptableEnumerator支持条件语句块，可以在外部插入一个条件
         else
             enumerator = new InterceptableEnumerator(routine);
 
-        //注册一个条件语句块，如果任务取消，IsCancellationRequested = true，则结束任务
+        //Registers a conditional statement block, and if the task is canceled,
+        //isCancellationRequested = true, then terminates the task
         enumerator.RegisterConditionBlock(() => !(promise.IsCancellationRequested));
 
-        //注册一个异常捕获语句块，如果协程执行错误，则将异常赋值到任务结果，并打印错误
+        //Registrates an exception-catching statement block
+        //that assigns the exception to the task result and prints the error
+        //if the coroutine executes an error
         enumerator.RegisterCatchBlock(e =>
         {
             if (promise != null)
@@ -2136,7 +2217,7 @@ InterceptableEnumerator支持条件语句块，可以在外部插入一个条件
                 log.Error(e);
         });
 
-        //注册一个Finally语句块，确保任务能够正常结束退出
+        //Register a Finally block to ensure that the task can exit properly
         enumerator.RegisterFinallyBlock(() =>
         {
             if (promise != null && !promise.IsDone)
@@ -2150,11 +2231,11 @@ InterceptableEnumerator支持条件语句块，可以在外部插入一个条件
         return enumerator;
     }
 
-更多的示例请查看教程 Basic Tutorials.unity
+For more examples, see the Basic Tutorials.unity
 
-### 消息系统(Messenger)
+### Message System(Messenger)
 
-Messenger用于应用模块间的通讯，它提供了消息订阅和发布的功能。Messenger支持按消息类型订阅和发布消息，也支持按channel来订阅和发布消息。
+Messenger is used for communication between application modules. It provides the function of message subscription and publishing. Messenger supports subscribing and publishing messages by message type, and subscribing and publishing messages by channel.
 
     public class MessengerExample : MonoBehaviour
     {
@@ -2162,25 +2243,26 @@ Messenger用于应用模块间的通讯，它提供了消息订阅和发布的�
         private IDisposable chatroomSubscription;
         private void Start()
         {
-            //获得默认的Messenger
+            //get default Messenger
             Messenger messenger = Messenger.Default;
 
-            //订阅一个消息,确保subscription是成员变量，否则subscription被GC回收时会自动退订消息
+            //Subscribe to a message, ensuring that Subscription is a member variable,
+            //otherwise it will automatically unsubscribe when it is collected by GC
             subscription = messenger.Subscribe((PropertyChangedMessage<string> message) =>
             {
                 Debug.LogFormat("Received Message:{0}", message);
             });
 
-            //发布一个属性名改变的消息
+            //Publish a message about a property name change
             messenger.Publish(new PropertyChangedMessage<string>("clark", "tom", "Name"));
 
-            //订阅聊天频道"chatroom1"的消息
+            //Subscribe to the chat channel "ChatRoom1"
             chatroomSubscription = messenger.Subscribe("chatroom1", (string message) =>
              {
                  Debug.LogFormat("Received Message:{0}", message);
              });
 
-            //向聊天频道"chatroom1"发布一条消息
+            //send a message to chat channel "chatroom1"
             messenger.Publish("chatroom1", "hello!");
         }
 
@@ -2188,27 +2270,27 @@ Messenger用于应用模块间的通讯，它提供了消息订阅和发布的�
         {
             if (this.subscription != null)
             {
-                //退订消息
+                //Unsubscribe message
                 this.subscription.Dispose();
                 this.subscription = null;
             }
 
             if (this.chatroomSubscription != null)
             {
-                //退订消息
+                //Unsubscribe message
                 this.chatroomSubscription.Dispose();
                 this.chatroomSubscription = null;
             }
         }
     }
 
-更多的示例请查看教程 Basic Tutorials.unity
+For more examples, see the Basic Tutorials.unity
 
-### 可观察的对象(Observables)
+### Observables
 
-ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数据绑定中是必不可少的，它们分别实现了INotifyPropertyChanged和INotifyCollectionChanged接口，当对象的属性改变或者集合中Item变化时，我们能通过监听PropertyChanged和CollectionChanged事件可以收到属性改变和集合改变的通知，在数据绑定功能中，只有实现了这两个接口的对象在属性或者集合变化时，会自动通知UI视图改变，否则只能在初始绑定时给UI控件赋值一次，绑定之后改变视图模型的数值，无法通知UI控件修改。
+ObservableObject, ObservableList, ObservableDictionary are indispensable in the data binding of the MVVM framework. They respectively implement the INotifyPropertyChanged and INotifyCollectionChanged interfaces. When the property of an object changes or the item in the collection changes, we can monitor the PropertyChanged and CollectionChanged events. Received notifications of property changes and collection changes. In the data binding function, only objects that implement these two interfaces will automatically notify the UI view of changes when the properties or collections change. Otherwise, you can only give the UI the initial binding. The control is assigned once, and the value of the view model is changed after binding, and the UI control cannot be notified of the change.
 
-下面我们看看ObservableDictionary的使用示例，当我们需要创建一个自定义的ListView控件时，我们需要了解其原理。
+Let's take a look at the usage example of ObservableDictionary. When we need to create a custom ListView control, we need to understand its principle.
 
     public class ObservableDictionaryExample : MonoBehaviour
     {
@@ -2217,21 +2299,22 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
         protected void Start()
         {
     #if UNITY_IOS
-            //在IOS中，泛型类型的字典，需要提供IEqualityComparer<TKey>，否则可能JIT异常
+            //In IOS, the generic type dictionary needs to provide the iEqualityComparer <TKey>,
+            //otherwise it may be a JIT exception
             this.dict = new ObservableDictionary<int, Item>(new IntEqualityComparer());
     #else
             this.dict = new ObservableDictionary<int, Item>();
     #endif
             dict.CollectionChanged += OnCollectionChanged;
 
-            //添加Item
+            //add Item
             dict.Add(1, new Item() { Title = "title1", IconPath = "xxx/xxx/icon1.png", Content = "this is a test." });
             dict.Add(2, new Item() { Title = "title2", IconPath = "xxx/xxx/icon2.png", Content = "this is a test." });
 
-            //删除Item
+            //delete Item
             dict.Remove(1);
 
-            //清除字典
+            //remove dictionary
             dict.Clear();
         }
 
@@ -2244,7 +2327,7 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
             }
         }
 
-        //集合改变事件
+        //Set changing event
         protected void OnCollectionChanged(object sender, NotifyCollectionChangedEventArgs eventArgs)
         {
             switch (eventArgs.Action)
@@ -2280,70 +2363,74 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
         }
     }
 
-更多的示例请查看教程 Basic Tutorials.unity
+For more examples, see the Basic Tutorials.unity
 
-### 数据绑定(Databinding)
+### Databinding
 
-数据绑定是MVVM的关键技术，它用于将视图与视图模型进行绑定连接，视图和视图模型的连接可以是双向的，也可以是单向的，视图模型数据的改变可以通过数据绑定功能自动通知视图改变，同样视图的改变也可以通知视图模型数值进行改变。除了数值的连接外，数据绑定还可以支持事件、方法、命令的绑定。数据绑定在框架中是以一个服务模块的方式存在，它由很多的功能组件组成，如数据绑定上下文、类型转换器、表达式解析器、路径解析器、对象和方法代理、属性和Field的访问器等。数据绑定服务是可选的，只有在使用到框架的视图模块，且使用MVVM的方式来开发UI时，它是必要的。当然你也可以不使用本框架的视图模块，而仅仅使用数据绑定服务。
+Data binding is the key technology of MVVM. It is used to bind and connect the view with the view model. The connection between the view and the view model can be two-way or one-way. The data of the view model can be changed through data binding. The function automatically notifies the view change, and the same view change can also notify the view model value to change. In addition to the connection of values, data binding can also support the binding of events, methods, and commands. Data binding exists in the framework as a service module. It consists of many functional components, such as data binding context, type converters, expression parsers, path parsers, object and method agents, properties, and fields. Visitor, etc. The data binding service is optional. It is necessary only when the framework's view module is used and the UI is developed using MVVM. Of course, you can not use the view module of this framework, but only use the data binding service.
 
-数据绑定服务是一个基础组件，我们可以在游戏初始化脚本中启动数据绑定服务，并且将所有的组件注册到全局上下文的服务容器中。如果有朋友想使用第三方的IoC组件，如Autofac、Zenject等，那么需要参考BindingServiceBundle的代码，将OnStart函数中初始化的所有类用其他的容器来创建。
+The data binding service is a basic component. We can start the data binding service in the game initialization script and register all the components in the service container of the global context. If a friend wants to use third-party IoC components, such as Autofac, Zenject, etc., then they need to refer to the code of the BindingServiceBundle and create all the classes initialized in the OnStart function with other containers.
 
-    //获得全局上下文
+    //Obtain the global context
     ApplicationContext context = Context.GetApplicationContext();
 
-    //初始化数据绑定服务
+    //Initialize the data binding service
     BindingServiceBundle bindingService = new BindingServiceBundle(context.GetContainer());
     bindingService.Start();
 
-如果安装了Lua插件，使用Lua编写游戏时，数据绑定服务初始化如下，LuaBindingServiceBundle中增加了有关对Lua对象支持的组件。
+If the Lua plugin is installed, when writing a game in Lua, the data binding service is initialized as follows. LuaBindingServiceBundle adds components that support Lua objects.
 
-    //获得全局上下文
+    //Obtain the global context
     ApplicationContext context = Context.GetApplicationContext();
 
-    //初始化数据绑定服务
+    //Initialize the data binding service
     LuaBindingServiceBundle bundle = new LuaBindingServiceBundle(context.GetContainer());
     bundle.Start();
 
-#### 数据绑定示例
+#### Data binding example
 
-    //创建一个数据绑定集合，泛型参数DatabindingExample是视图，AccountViewModel是视图模型
+    //Create a data binding collection with the generic parameter
+    //DatabindingExample for the view and AccountViewModel for the view model
     BindingSet<DatabindingExample, AccountViewModel> bindingSet;
     bindingSet = this.CreateBindingSet<DatabindingExample, AccountViewModel>();
 
-    //绑定Text.text属性到Account.Username上，OneWay是单向,将Account.Username的值赋值到UI控件
+    //Bind the property of Text.text to Account.Username. OneWay is one-way.
+    //Assign the value of Account.Username to the UI control
     bindingSet.Bind(this.username).For(v => v.text).To(vm => vm.Account.Username).OneWay();
 
-    //绑定InputField.text到Username属性，双向绑定，修改Username，自动更新InputField控件，修改InputField自动更新Username属性
+    // Bind the property of Username by InputField.text, bind in both ways,
+    // modify Username, automatically update InputField control,
+    // modify InputField automatically update Username property
     bindingSet.Bind(this.usernameEdit).For(v => v.text, v => v.onEndEdit).To(vm => vm.Username).TwoWay();
 
-    //绑定Button到视图模型的OnSubmit方法，方向属性无效
+    //Bind Button to the OnSubmit method of view model. The direction property is invalid
     bindingSet.Bind(this.submit).For(v => v.onClick).To(vm => vm.OnSubmit);
 
     bindingSet.Build();
 
-#### 绑定模式
+#### Binding mode
 
 - **OneWay**(View <-- ViewModel)
 
-    单向绑定，只能视图模型修改视图中UI控件的值，ViewModel必须继承了INotifyPropertyChanged接口，并且属性值变化时会触发PropertyChanged事件，否则效果与OneTime一致，只有初始化绑定赋值一次。如Field则只能首次有效。
+    One-way binding, only the view model can modify the value of the UI control in the view. The ViewModel must inherit the INotifyPropertyChanged interface, and the PropertyChanged event will be triggered when the property value changes. Otherwise, the effect is consistent with OneTime, and only the initialization binding is assigned once. For example, Field is only valid for the first time.
 
 - **TwoWay**(View <--> ViewModel)
 
-    双向绑定，视图控件修改，会自动修改视图模型，视图模型修改会自动修改视图控件。ViewModel必须支持PropertyChanged事件，UI控件必须支持onEndEdit事件，并且绑定了onEndEdit事件。
+    Two-way binding, view control modification will automatically modify the view model, and view model modification will automatically modify the view control. The ViewModel must support the PropertyChanged event, and the UI control must support the onEndEdit event and be bound to the onEndEdit event.
 
 - **OneTime**(View <-- ViewModel)
 
-    只赋值一次，只有在绑定关系初始化的时候将ViewModel的值赋值到视图控件上。
+    It is only assigned once, and the value of the ViewModel is assigned to the view control only when the binding relationship is initialized.
 
 - **OneWayToSource**(View --> ViewModel)
 
-    单向绑定，方向与OneWay相反，只能视图UI控件赋值到视图模型的属性。
+    One-way binding, the opposite direction to OneWay, can only assign view UI controls to properties of the view model.
 
-#### 类型转换器(IConverter)
+#### Type converter(IConverter)
 
-通常情况下，基本数据类型，当视图控件的字段类型与视图模型字段类型不一致时会自动转换，除非是无法自动转换的情况下才需要自定义类型转换器来支持。但是通过视图模型中保存的图片路径、图片名称或者图集精灵的名称，来修改视图控件上的图片或者图集精灵时，则必须通过类型转换器来转换。
+In general, basic data types are automatically converted when the field type of the view control is inconsistent with the field type of the view model, unless a custom type converter is required to support it. However, when you modify the picture or atlas on the view control through the picture path, picture name, or atlas name saved in the view model, you must use a type converter to convert it.
 
-    //加载一个精灵图集
+    //Load a Sprite atlas
     Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
     foreach (var sprite in Resources.LoadAll<Sprite>("EquipTextures"))
     {
@@ -2351,30 +2438,36 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
             sprites.Add(sprite.name, sprite);
     }
 
-    //创建一个支持精灵名称到Sprite的转换器
+    //Create a converter that supports the Sprite name to the Sprite
     var spriteConverter = new SpriteConverter(sprites)；
 
-    //获得转换器注册服务，它在数据绑定服务启动时会自动创建并注入上下文容器中
+    //Obtain the converter registration service, which is automatically created and injected
+    //into the context container when the data binding service starts
     IConverterRegistry converterRegistry = context.GetContainer().Resolve<IConverterRegistry>();
 
-    //注册精灵转换器
+    //Register Sprite Converter
     converterRegistry.Register("spriteConverter",spriteConverter);
 
-    //通过视图模型Icon，修改精灵名称，通过spriteConverter转换为对应的Sprite，赋值到图片的sprite属性上。
+    //Using the view model Icon, change the Sprite name,
+    //convert it to the corresponding Sprite through the SpriteConverter,
+    //and assign the value to the Sprite property of the image.
+
     bindingSet.Bind(this.image).For(v => v.sprite).To(vm => vm.Icon).WithConversion("spriteConverter").OneWay();
 
-请查看示例 ListView And Sprite Databinding Tutorials.unity
+For more examples, see the ListView And Sprite Databinding Tutorials.unity
 
-#### 绑定类型
+#### Binding type
 
-- **属性和Field绑定**
+- **Property and Field Binding**
 
-    属性和Field绑定很简单，直接见示例
+    Property and Field binding is very simple, see the example directly
 
-      //C#，单向绑定
+      //C#，one-way bindiung
       bindingSet.Bind(this.username).For(v => v.text).To(vm => vm.Account.Username).OneWay();
 
-      //C#，双向绑定，双向绑定时视图对象必须支持视图改变的事件，如“onEndEdit”，必须在For函数中配置
+      //C# Bidirectional binding. When bidirectional binding occurs,
+      // the view object must support events that change the view,
+      // such as "onEndEdit", which must be configured in the For function
       bindingSet.Bind(this.usernameEdit).For(v => v.text, v => v.onEndEdit).To(vm => vm.Username).TwoWay();
 
       //C#，非拉姆达表达式的方式
@@ -2384,9 +2477,9 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
       bindingSet:Bind(self.username):For("text"):To("account.username"):OneWay()
       bindingSet:Bind(self.errorMessage):For("text"):To("errors['errorMessage']"):OneWay()
 
-- **表达式绑定**
+- **Expression binding**
 
-    表达式绑定只支持视图模型的一个或者多个属性，通过表达式转换为某个类型的值赋值到视图UI控件上，只能是OneTime或者OneWay的类型。表达式绑定函数，支持拉姆达表达式参数和string参数两种配置方式，C#代码只支持拉姆达表达式参数的方法，代码会自动分析表达式关注的视图模型的一个或者多个属性，自动监听这些属性的改变；Lua代码只支持使用string参数版本的方法，无法自动分析使用了视图模型的哪些属性，需要在参数中配置表达式所使用到的属性。
+    Expression binding only supports one or more properties of the view model. Values converted to a certain type by expressions are assigned to view UI controls, which can only be of the type OneTime or OneWay. An expression binding function supports two configuration modes of lambda expression parameters and string parameters. C # code only supports the method of lambda expression parameters. The code will automatically analyze one or more attributes of the view model that the expression is concerned with. Automatically listen for changes in these attributes; Lua code only supports the method using the string parameter version. It cannot automatically analyze which attributes of the view model are used. You need to configure the attributes used by the expression in the parameters.
 
       //C#代码，使用拉姆达表达式为参数的ToExpression方法，自动分析监听视图模型的Price属性
       bindingSet.Bind(this.price).For(v => v.text).ToExpression(vm => string.Format("${0:0.00}", vm.Price)).OneWay();
@@ -2397,9 +2490,9 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
           return string.format(tostring("%0.2f"), vm.price)
       end ,"price"):OneWay()
 
-- **方法绑定**
+- **Method binding**
 
-    方法绑定与属性绑定类似，也支持拉姆达表达式和字符串参数两个版本，方法绑定要确保控件的事件参数类型与视图模型被绑定方法的参数类型一致，否则可能导致绑定失败。
+    Method binding is similar to property binding. It also supports two versions of lambda expressions and string parameters. Method binding must ensure that the event parameter type of the control is the same as the parameter type of the bound method of the view model.
 
       //C#，拉姆达表达式方式的绑定，Button.onClick 与视图模型的成员OnSubmit方法绑定
       bindingSet.Bind(this.submit).For(v => v.onClick).To(vm => vm.OnSubmit);
@@ -2411,11 +2504,11 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
       bindingSet:Bind(self.submit):For("onClick"):To("submit"):OneWay()
 
 
-- **命令和交互请求绑定**
+- **Command and interactive request binding**
 
-    命令是对视图模型方法的一个包装，一般UI按钮onClick的绑定，既可以绑定到视图模型的一个方法，也可以绑定到视图模型的一个命令。但是建议绑定到命令上，命令不但可以响应按钮的点击事件，还能控制按钮的可点击状态，可以在按钮按下后立即使按钮置灰，在按钮事件响应完成后，重新恢复按钮状态。
+    A command is a wrapper for a view model method. The binding of a general UI button onClick can be either a method of the view model or a command of the view model. However, it is recommended to bind to the command. The command can not only respond to the click event of the button, but also control the clickable state of the button. The button can be grayed out immediately after the button is pressed, and the button state can be restored after the button event response is completed.
 
-    交互请求(InteractionRequest)交互请求往往都和命令配对使用，命令响应UI的点击事件，处理点击逻辑，交互请求向控制层发生消息控制UI的创建、修改和销毁。
+    Interaction Request (InteractionRequest) Interaction requests are often paired with commands. Commands respond to UI click events, handle click logic, and interact with requests to the control layer to control the creation, modification, and destruction of UI messages.
 
       //C#，绑定控制层的OnOpenAlert函数到交互请求AlertDialogRequest上
       bindingSet.Bind().For(v => this.OnOpenAlert).To(vm => vm.AlertDialogRequest);
@@ -2423,16 +2516,16 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
       //绑定Button的onClick事件到OpenAlertDialog命令上
       bindingSet.Bind(this.openAlert).For(v => v.onClick).To(vm => vm.OpenAlertDialog);
 
-- **集合的绑定**
+- **Collection binding**
 
-    字典和列表的绑定跟属性/Field绑定基本差不多，见下面的代码
+    The dictionary and list binding is basically the same as the property/field binding, see the following code
 
       //C#，绑定一个Text.text属性到一个字典ObservableDictionary中key ="errorMessage" 对应的对象
       bindingSet.Bind(this.errorMessage).For(v => v.text).To(vm => vm.Errors["errorMessage"]).OneWay();
 
-- **静态类绑定**
+- **Static class binding**
 
-    静态类绑定和视图模型绑定唯一区别就是，静态类绑定创建的是静态绑定集，静态绑定集不需要视图模型对象。
+    The only difference between static class binding and view model binding is that static class binding creates a static binding set. The static binding set does not require a view model object.
 
       //C#，创建一个静态类的绑定集
       BindingSet<DatabindingExample> staticBindingSet = this.CreateBindingSet<DatabindingExample>();
@@ -2440,9 +2533,9 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
       //绑定标题到类Res的一个静态变量databinding_tutorials_title
       staticBindingSet.Bind(this.title).For(v => v.text).To(() => Res.databinding_tutorials_title).OneWay();
 
-- **本地化数据的绑定**
+- **Localized data binding**
 
-    本地化数据绑定请使用静态绑定集ToValue()函数绑定，首先通过Localization.GetValue()获得IObservableProperty对象，这是一个可观察的属性，切换语言时会收到值改变的通知，然后通过ToValue函数绑定，具体见下面的示例。
+    For localized data binding, please use the static binding set ToValue () function binding. First, obtain the IObservableProperty object through Localization.GetValue (). This is an observable property. When the language is switched, you will receive a notification of the value change. ToValue function binding, see the example below.
 
       //C#，创建一个静态类型的绑定集
       BindingSet<DatabindingExample> staticBindingSet = this.CreateBindingSet<DatabindingExample>();
@@ -2457,9 +2550,9 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
 
 #### Command Parameter
 
-从事件到命令(ICommand)或方法的绑定支持自定义参数，使用Command Parameter可以为没有参数的UI事件添加一个自定义参数（如Button的Click事件），如果UI事件本身有参数则会被命令参数覆盖。使用Command Parameter可以很方便的将多个Button的Click事件绑定到视图模型的同一个函数OnClick(int buttonNo)上，请注意确保函数的参数类型和命令参数匹配，否则会导致错误。详情请参考下面的示例
+Binding from event to command (ICommand) or method supports custom parameters. Use Command Parameter to add a custom parameter to a UI event without parameters (such as the Click event of a Button). If the UI event itself has parameters, it will be commanded Parameter override. Use Command Parameter to easily bind the Click events of multiple Buttons to the same function OnClick (int buttonNo) of the view model. Please ensure that the parameter type of the function matches the command parameter, otherwise it will cause an error. Please refer to the example below for details.
 
-在示例中将一组Button按钮的Click事件绑定到视图模型的OnClick函数上，通过参数buttonNo可以知道当前按下了哪个按钮。
+In the example, the Click event of a group of Button buttons is bound to the OnClick function of the view model. You can know which button is currently pressed by the parameter buttonNo.
 
     public class ButtonGroupViewModel : ViewModelBase
     {
@@ -2523,24 +2616,24 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
 
 #### Scope Key
 
-在某些视图中，可能需要动态创建绑定关系，动态的移除绑定关系，这里我们提供了一种可以批量的移除绑定关系的方式，那就是Scope Key。
+In some views, you may need to dynamically create binding relationships and dynamically remove binding relationships. Here we provide a way to remove binding relationships in batches, which is Scope Key.
 
     //C#,
     string scopeKey = "editKey";
     bindingSet.Bind(this.username).For(v => v.text).To(vm => vm.Account.Username).WithScopeKey(scopeKey).OneWay();
     bindingSet.Bind(this.submit).For(v => v.onClick).To(vm => vm.OnSubmit()).WithScopeKey(scopeKey);
 
-    //通过Scope Key移除绑定
+    //Remove bindings by Scope Key
     this.ClearBindings(scopeKey); //or this.BindingContext().Clear(scopeKey)
 
 
-#### 绑定的生命周期
+#### Binding life cycle
 
-一般来说数据绑定都在视图创建函数中来初始化，通过BindingSet来配置视图控件和视图模型之间的绑定关系，当调用BindingSet的Build函数时，Binder会创建BindingSet中所有的绑定关系对，被创建的绑定对会保存在当前视图的BindingContext中。BindingContext在首次调用时自动创建，同时自动生成了一个BindingContextLifecycle脚本，挂在当前视图对象上，由它来控制BindingContext的生命周期，当视图销毁时，BindingContext会随之销毁，存放在BindingContext中的绑定关系对也会随之销毁。
+Generally, the data binding is initialized in the view creation function. The binding relationship between the view control and the view model is configured through the BindingSet. When the Build function of the BindingSet is called, Binder creates all the binding relationship pairs in the BindingSet. The created binding pair will be saved in the BindingContext of the current view. The BindingContext is automatically created when it is first called, and a BindingContextLifecycle script is automatically generated. It is hung on the current view object, which controls the life cycle of the BindingContext. When the view is destroyed, the BindingContext is destroyed along with it. The bindings stored in the BindingContext Relationships will also be destroyed.
 
-#### 注册属性和域的访问器
+#### Accessors for properties and fields
 
-在IOS平台不允许JIT编译，不允许动态生成代码，数据绑定功能访问对象的属性、域和方法时无法像其他平台一样通过动态生成委托来访问，只能通过反射来访问，众所周知反射的效率是很差的，所以我提供了静态注入访问器的功能来绕过反射。默认情况下，我已经创建了UGUI和Unity引擎的部分类的属性访问器，参考我的代码，你也可以将视图模型类的常用属性的访问器注册到类型代理中。
+In the IOS platform, JIT compilation is not allowed, and dynamic code generation is not allowed. When data binding functions access object properties, fields, and methods, they cannot be accessed through dynamic generation delegation like other platforms. They can only be accessed through reflection. The efficiency of reflection is well known. It's bad, so I provide the ability to statically inject accessors to bypass reflection. By default, I have created property accessors for some classes of the UGUI and Unity engines. With reference to my code, you can also register the accessors of common properties of the view model class to the type proxy.
 
     public class UnityProxyRegister
     {
@@ -2646,46 +2739,48 @@ ObservableObject、ObservableList、ObservableDictionary，在MVVM框架的数�
         }
     }
 
-### UI框架
+### UI framework
 
-#### 动态变量集(Variables)
+#### Variables
 
-在UI的开发过程中，视图脚本往往需要访问、控制UI界面上的UI控件，通常来说，我们要么通过Transform.Find来查找，要么在View脚本中定义一个属性，在编辑UI界面时将控件拖放到这个属性上。第一种方式效率不高，第二种方式新增、删除都要重新改脚本属性，不是那么灵活。 在这里，我提供了第三中方式，VariableArray，这是一个动态的变量集，可以方便的新增和删除，又可以像一个成员属性一样使用。而且它不但支持所有的基本数据类型，还支持Unity组件类型、值类型。
+During the development of the UI, the view script often needs to access and control the UI controls on the UI interface. Generally speaking, we must either use Transform.Find to find it, or define a property in the View script, and control the control when editing the UI interface. Drag and drop onto this property. The first method is not efficient, and the second method adds and deletes the script properties again, which is not so flexible. Here, I provide the third method, VariableArray, which is a dynamic variable set that can be easily added and deleted, and can be used like a member property. And it not only supports all basic data types, but also supports Unity component types and value types.
 
 ![](images/Variable_UI.png)
 
-    //C#，访问变量
+    //C#，Access to the variable
     Color color = this.variables.Get<Color>("color");
     InputField usernameInput = this.variables.Get<InputField>("username");
     InputField emailInput = this.variables.Get<InputField>("email");
 
-    --Lua，可以直接通过self来访问变量，跟当前Lua表中的成员属性一样
+    --Lua, You can access variables directly through self,
+    --just as you can access member properties in the current Lua table
     printf("vector:%s",self.vector:ToString())
     printf("color:%s",self.color:ToString())
     printf("username:%s",self.username.text)
     printf("email:%s",self.email.text)
 
 
-#### UI视图定位器(IUIViewLocator)
+#### UI view locator (IUIViewLocator)
 
-UI视图定位器是一个查询和加载UI视图的服务，它提供了同步和异步加载UI视图的服务。根据项目的不同，可以自定义实现它的功能，你可以从Resources中加载视图，也可以从一个AssetBundle中加载视图，或者两者都支持。
+The UI view locator is a service for querying and loading UI views. It provides services for loading UI views synchronously and asynchronously. Depending on the project, you can customize its functionality. You can load views from Resources, you can also load views from an AssetBundle, or both.
 
-    //C#，创建一个默认的视图定位器，它支持从Resources中加载视图，如果要从AssetBundle中加载，需要自己实现
+    //C#, Create a default view locator that supports loading views from Resources.
+    //If you want to load views from AssetBundle, you need to implement it by yourself
     IUIViewLocator locator = new DefaultUIViewLocator()
 
-    //通过UI视图定位器，根据一个UI路径名加载一个Loading的窗口视图
+    //Loads a Loading window view with a UI pathname through the UI view locator
     var window = locator.LoadWindow<LoadingWindow>("UI/Loading");
     window.Show();
 
-#### UI视图动画(Animations)
+#### Animations
 
-根据一个UI视图打开、关闭、获得焦点、失去焦点的过程，视图动画可以分为入场动画、出场动画、激活动画、钝化动画。继承UIAnimation或者IAnimation，使用DoTween、iTween等，可以创建自己满意的UI动画。
+According to the process of opening, closing, gaining focus, and losing focus of a UI view, the view animation can be divided into admission animation, exit animation, activation animation, and passivation animation. Inherit UIAnimation or IAnimation, use DoTween, iTween, etc., you can create your own UI animation.
 
-在框架中UIView支持入场动画和出场动画，当打开一个视图或者隐藏一个视图时会可以播放动画。而Window除了支持入场动画和出场动画，还支持激活动画和钝化动画，并且自动控制播放，当一个Window获得焦点时播放激活动画，当失去焦点是播放钝化动画。
+UIView supports entry and exit animations in the framework. The animation can be played when a view is opened or a view is hidden. In addition to supporting entry and exit animations, Window also supports activation and passivation animations, and automatically controls playback. When a window gains focus, it plays an activation animation, and when it loses focus, it plays a passivation animation.
 
-如下所示，在Examples中，我创建了一个渐隐渐显的动画，将他们挂在一个Window视图上，并设置为入场动画和出场动画，当窗口打开时逐渐显现，当窗口关闭时慢慢消失。
+As shown below, in Examples, I created a fade-out animation, hung them on a Window view, and set it as an entrance animation and an exit animation, which gradually appear when the window opens, and slowly when the window closes. Slowly disappear.
 
-自定义一个C#的渐隐渐显动画
+Customize a C# fade-in animation
 
 ![](images/Animations_Alpha.png)
 
@@ -2737,14 +2832,14 @@ UI视图定位器是一个查询和加载UI视图的服务，它提供了同步�
         }
     }
 
-使用DoTween自定义一个Lua的动画
+Using DoTween to customize a Lua animation
 
 ![](images/Animations_Alpha_Lua.png)
 
     require("framework.System")
 
     ---
-    --模块
+    --module
     --@module AlphaAnimation
     local M=class("AlphaAnimation",target)
 
@@ -2757,47 +2852,48 @@ UI视图定位器是一个查询和加载UI视图的服务，它提供了同步�
 
     return M
 
-#### UI控件
+#### UI controls
 
-UGUI虽然为我们提供了丰富的UI控件库，但是在某些时候，仍然无法满足我们的要求，比如我们需要一个性能优越的ListView，这时候我们就需要自定义自己的UI控件。在本框架中，我提供了一些常用的UI控件，比如AlertDialog、Loading、Toast等，在Examples/Resources/UI目录下，你能找到默认的视图界面，参考这些界面可以重新定义界面外观，修改静态类的ViewName属性可以重新制定视图的加载路径。
+Although UGUI provides us with a rich UI control library, at some time, it still cannot meet our requirements. For example, we need a ListView with superior performance. At this time, we need to customize our own UI controls. In this framework, I provide some common UI controls, such as AlertDialog, Loading, Toast, etc. In the Examples / Resources / UI directory, you can find the default view interface. Refer to these interfaces to redefine the interface appearance and modify the static The ViewName property of the class can be used to reformulate the loading path of the view.
 
-下面以AlertDialog为例来介绍它们的用法
+The following uses AlertDialog as an example to introduce their usage.
 
 ![](images/AlertDialog.png)
 
-    //对话框视图默认目录路径是UI/AlertDialog，可以通过如下方式修改视图路径
+    //The default directory path for a dialog view is UI/AlertDialog.
+    //You can modify the view path as follows
     AlertDialog.ViewName = "Your view directory/AlertDialog";
 
-    //C#，打开一个对话框窗口
+    //C#，Opens a dialog window
     AlertDialog.ShowMessage("This is a dialog test.", "Interation Example", "Yes", null, "No", true,
     result =>
     {
         Debug.LogFormat("Result:{0}",result);
     });
 
-#### 视图、窗口和窗口管理器
+#### Views, windows, and window managers
 
-- **视图(IView/IUIView)**
+- **IView/IUIView**
 
-    视图通俗的讲就是展现给用户所看到的UI界面、图像、动画等。在本框架中，根据游戏视图层的特点，将其分成两大类，场景视图和UI视图。UI视图对应的是IUIView接口，而场景视图对应的是IView接口。    
+    Views are popularly presented to the UI interface, images, animations, etc. that the user sees. In this framework, according to the characteristics of the game view layer, it is divided into two categories, scene views and UI views. The UI view corresponds to the IUIView interface, and the scene view corresponds to the IView interface.   
 
-- **视图组(IViewGroup/IUIViewGroup)**
+- **IViewGroup/IUIViewGroup**
 
-    视图组是一个视图的集合，也可以说是视图容器，它有多个视图组成，在视图组中可以添加、删除子视图。同时视图组本身也是一个视图，它同样可以做为其他视图组的子视图。
+    A view group is a collection of views. It can also be said as a view container. It consists of multiple views. You can add and delete subviews in a view group. At the same time, the view group itself is a view, and it can also be used as a subview of other view groups.
 
-    在UI开发中，我们经常会发现一个UI界面可以划分很多的区域，比如Top栏，左边栏，右边栏，Bottom栏，内容区域等等，并且有些部分在多个UI界面之间是可以共享使用的。根据这些特点，我就可以将不同的区域分别做成不同的视图，在最后界面显示时，通过视图组装配成完整的视图，这样既有助于提高代码的重复利用，又大大降低了代码的耦合性和复杂性。**重点说一下，我们可以用这种设计思路来设计游戏的新手引导系统，只有界面需要显示引导时，才将引导界面动态插入到当前的界面中。新手引导的逻辑与正常游戏逻辑完全分离，避免造成引导逻辑和游戏逻辑的高度耦合。**
+    In UI development, we often find that a UI interface can be divided into many areas, such as the Top bar, the left bar, the right bar, the Bottom bar, the content area, etc., and some parts can be shared between multiple UI interfaces. of. Based on these characteristics, I can make different areas into different views. When the final interface is displayed, the view group is assembled into a complete view. This not only helps to improve the reuse of the code, but also greatly reduces the code. Coupling and complexity. **The important point is that we can use this design idea to design the novice guidance system for the game. Only when the interface needs to display guidance, the guidance interface is dynamically inserted into the current interface. The novice guidance logic is completely separated from the normal game logic to avoid a high degree of coupling between the guidance logic and the game logic.**
 
-    同样，在游戏场景视图中，我们也可以将复杂视图拆分成大大小小的视图组和子视图，并且在游戏过程中，动态的添加和删除子视图。比如一个游戏角色，就是场景中的一个子视图，当角色进入视野时添加视图，当从视野消失时，删除视图。
+    Similarly, in the game scene view, we can also split complex views into large and small view groups and subviews, and dynamically add and delete subviews during the game. For example, a game character is a subview in the scene. When the character enters the field of view, the view is added, and when it disappears from the field of view, the view is deleted.
 
-    以王者荣耀日常活动界面为例，可以拆分为顶菜单栏、左侧菜单栏和内容区域，菜单栏视图可以复用，每次只需要改变内容区域的视图即可。
+    Taking the King Glory daily activity interface as an example, it can be split into a top menu bar, a left menu bar, and a content area. The menu bar view can be reused. You only need to change the view of the content area each time.
 
     ![](images/View_Example.png)
 
-- **窗口(IWindow)**
+- **IWindow**
 
-    Window是一个UI界面视图的根容器(IUIViewGroup、IUIView)，同时也是一个控制器，它负责创建、销毁、显示、隐藏窗口视图，负责管理视图、视图模型的生命周期，负责创建子窗口、与子窗口交互等。
+    Window is the root container of a UI interface view (IUIViewGroup, IUIView). It is also a controller. It is responsible for creating, destroying, displaying, and hiding window views. It is responsible for managing the life cycle of views and view models. Window interaction, etc.
 
-      //C#，创建窗口
+      //C#，creat a window
       public class ExampleWindow : Window
       {
           public Text progressBarText;
@@ -2828,13 +2924,13 @@ UGUI虽然为我们提供了丰富的UI控件库，但是在某些时候，仍�
           }
       }
 
-      --Lua,创建窗口
+      --Lua, create a window
       require("framework.System")
 
       local ExampleViewModel = require("LuaUI.Startup.ExampleViewModel")
 
       ---
-      --模块
+      --module
       --@module ExampleWindow
       local M=class("ExampleWindow",target)
 
@@ -2857,71 +2953,33 @@ UGUI虽然为我们提供了丰富的UI控件库，但是在某些时候，仍�
 
       return M
 
-- **窗口容器和窗口管理器(WindowContainer、IWindowManager)**
+- **Window container and window manager**
 
-    窗口管理器是一个管理窗口的容器，游戏启动时首先需要创建一个全局的窗口管理器GlobalWindowManager，将它挂在最外层的根Canvas上（见下图），在这个根Canvas下创建编辑其他的窗口视图。
+    The window manager is a container for managing windows. When the game starts, you need to create a global window manager, GlobalWindowManager, and hang it on the outer root Canvas (see the figure below). Create and edit other root Canvas under this root Canvas Window view.
 
     ![](images/WindowManager.png)
 
-    窗口容器既是一个窗口管理器，又是一个窗口，在窗口容器中可以添加、删除子窗口、管理子窗口，也可以像一个普通窗口一样显示、隐藏。拿我们的MMO游戏来说，一般会创建一个名为"Main"的主窗口容器和一个"Battle"的窗口容器，在主界面打开的所有窗口视图都会放入到Main容器中，但是当进入某个战斗副本时，会将Main容器隐藏，将"Battle"容器显示出来，战斗副本中所有UI窗口都会用Battle容器来管理，退出副本时，只需要关闭Battle容器，设置Main容器可见，就可以轻松恢复Main容器中窗口的层级关系。
+    The window container is both a window manager and a window. In the window container, you can add and delete child windows, manage child windows, and also display and hide like a normal window. Take our MMO game. Generally, a main window container named "Main" and a "Battle" window container are created. All window views opened in the main interface will be placed in the Main container, but when you enter a certain When there are two battle copies, the Main container will be hidden and the "Battle" container will be displayed. All UI windows in the battle copy will be managed by the Battle container. When exiting the copy, you only need to close the Battle container and set the Main container to be visible. Restores the hierarchical relationship of windows in the Main container.
 
-      //C#，创建一个MAIN容器，默认会在全局窗口管理器中创建
+      //C#，Create a MAIN container, which by default is created in the global window manager
       WindowContainer winContainer = WindowContainer.Create("MAIN");
       IUIViewLocator locator = context.GetService<IUIViewLocator>();
 
-      //在MAIN容器中打开一个窗口
+      //Open a window in the MAIN container
       StartupWindow window = locator.LoadWindow<StartupWindow>(winContainer, "UI/Startup/Startup");
       ITransition transition = window.Show()    
 
-- **窗口类型**
+- **Window type**
 
-  窗口类型按不同的功能特征分为FULL、POPUP、QUEUED_POPUP、DIALOG、PROGRESS五种类型。
-
-    - 全屏窗口(FULL)
-
-        全屏窗口一般为全屏显示，它优先级较低。
-
-    - 弹出窗口(POPUP)
-
-        弹出窗口在被其他窗口覆盖时，会自动关闭，但是可以通过ITransition.Overlay()函数重写覆盖规则；
-
-            var window = ...
-            window.Show().Overlay((previous,current) =>
-            {
-                 if (previous == null || previous.WindowType == WindowType.FULL)
-                    return ActionType.None;
-
-                if (previous.WindowType == WindowType.POPUP)
-                    return ActionType.Dismiss;
-
-                return ActionType.None;
-            });
-
-       以上代码覆盖默认的规则，通过它可以控制前一个窗口的关闭和隐藏等。
-
-    - 系统对话窗(DIALOG)
-
-        系统对话窗和进度窗口有最高的优先级，在同一个窗口管理器中，它会显示在最顶层，并且只允许打开一个，当有对话窗或者进度窗口显示时，如果打开其他窗口，其他窗口不会显示，只有当系统对话框或者进度窗关闭时其它窗口才会显示出来，如果同时打开多个对话窗，对话窗口会排队处理，只有关闭前一个才会显示下一个；系统对话窗一般用来处理网络断开提示重连，或者退出游戏时提示用户确认等。
-
-    - 进度条对话窗(PROGRESS)
-
-        功能等同于系统对话窗，在显示进度条对话窗时使用。
-
-    - 队列弹窗(QUEUED_POPUP)
-
-        队列弹窗(QUEUED_POPUP)功能类似DIALOG类型，但是可以配置窗口优先级，在同一个窗口管理器，它只允许打开一个，当有其他的QUEUED_POPUP或者POPUP、FULL等窗口打开时，会排队等候，并且优先级高的QUEUED_POPUP窗口先打开，优先级低的后打开，其他窗口最后打开，队列弹窗(QUEUED_POPUP)优先级低于DIALOG和PROGRESS窗口，如果有DIALOG或者PROGRESS窗口打开时会被覆盖。
-
-        这种类型的窗口一般用来展示服务器推送的消息上，比如游戏启动时，服务器推送多个消息，打开公告牌，领取奖励等等，需要打开多个窗口显示时可以使用这种类型，并且对弹出窗口排序。
-
-    窗口类型设置如下图：
+  The window types are divided into four types, full-screen windows (FULL), pop-up windows (POPUP), dialog windows (DIALOG), and progress bar windows (PROGRESS). Different window types will behave differently when the window is opened and blocked. Pop-up windows will automatically close when they are covered by other windows. The dialog window and progress window have the highest priority. It will be displayed at the top level and only one can be opened. When a dialog window or progress window is displayed, if other windows are opened, other windows will not be displayed. Or the progress window will be displayed when it is closed. If multiple dialog windows are opened at the same time, the dialog windows will be queued for processing, and the next one will be displayed only when the previous one is closed.
 
   ![](images/WindowType.png)  
 
-#### 交互请求(InteractionRequest)
+#### Interaction Request
 
-交互请求(InteractionRequest)在MVVM框架的使用中，我认为是最难理解，最复杂和最绕的地方，而且在网上很多的MVVM示例中，也没有讲到这部分，为什么我们需要交互请求呢？交互请求解决了什么问题？引入交互请求主要目的是为了视图模型(ViewModel)和视图(View)解耦，**在视图模型中，我们不应该创建、引用和直接控制视图，因为那是控制层的工作，不应该是视图模型层的工作，视图层可以依赖视图模型层，但是反之则不允许，切记**。在一个按钮(Button)的点击事件中，往往会触发视图的创建或者销毁，而在MVVM中，按钮点击事件一般都会绑定到视图模型层的一个命令（ICommand）上，即绑定到视图模型的一个成员方法上，在这个方法中往往除了视图无关的逻辑外，还包含了控制视图的创建、打开、销毁的逻辑，前文中提到，这些逻辑会造成对视图层引用和依赖，这是不允许的，所以我们就引入了交互请求(InteractionRequest)的概念，通过交互请求，将视图控制的逻辑发回到控制层中处理（在本框架中就是View、Window脚本，它们既是视图层又是控制层，见前面章节中MVVM架构图）。
+InteractionRequest (InteractionRequest) is the most difficult to understand, the most complicated and the most winding place in the use of the MVVM framework, and it is not mentioned in many MVVM examples on the Internet. Why do we need interactive requests? What problem does the interactive request solve? The main purpose of introducing interactive requests is to decouple the view model (ViewModel) and the view (View). In the view model, we should not create, reference and directly control the view, because that is the work of the control layer, and it should not be the view model layer. Work, the view layer can depend on the view model layer, but the opposite is not allowed, remember . In the click event of a button, the creation or destruction of the view is often triggered. In MVVM, the button click event is usually bound to a command (ICommand) in the view model layer, that is, bound to the view model. In a member method, in addition to view-independent logic, this method also contains logic that controls the creation, opening, and destruction of views. As mentioned earlier, these logics will cause references and dependencies on the view layer. This is It is not allowed, so we have introduced the concept of InteractionRequest. Through the interaction request, the view control logic is sent back to the control layer for processing (in this framework, View and Window scripts, which are both the view layer and the Control layer, see MVVM architecture diagram in previous chapter).
 
-请看下面的代码示例，使用交互请求来打开一个警告对话窗，同时在对话窗关闭时，收到用户选择的结果。
+Take a look at the following code example, using an interactive request to open a warning dialog window, and receive the result selected by the user when the dialog window is closed.
 
     public class InteractionExampleViewModel : ViewModelBase
     {
@@ -2931,10 +2989,11 @@ UGUI虽然为我们提供了丰富的UI控件库，但是在某些时候，仍�
 
         public InteractionExampleViewModel()
         {
-            //创建一个交互请求，这个交互请求的作用就是向控制层(InteractionExample)发送一个打开对话窗的通知
+            // Create an interaction request that sends an open dialog notification
+            // to the control layer (InteractionExample)
             this.alertDialogRequest = new InteractionRequest<DialogNotification>(this);
 
-            //创建一个打响应按钮事件的命令
+            // Creates a command to press the response button event
             this.openAlertDialog = new SimpleCommand(Click);
         }
 
@@ -2944,32 +3003,36 @@ UGUI虽然为我们提供了丰富的UI控件库，但是在某些时候，仍�
 
         public void Click()
         {
-            //设置命令的Enable为false，通过数据绑定解耦，间接将视图层按钮设置为不可点击状态
+            // Set command Enable to false, decouple by data binding,
+            // and indirectly make view-layer buttons unclickable
             this.openAlertDialog.Enabled = false;
 
-            //创建一个对话框通知
+            // Create a dialog notification
             DialogNotification notification = new DialogNotification("Interation Example",
                 "This is a dialog test.", "Yes", "No", true);
 
-            //创建一个回调函数，此回调函数会在AlertDialog对话框关闭时调用
+            // Create a callback function
+            // that will be called when the AlertDialog dialog is closed
             Action<DialogNotification> callback = n =>
             {
-                //设置命令的Enable为true，通过绑定会自动恢复按钮的点击状态
+                // Set the Enable of the command to true,
+                // and the button will be automatically restored by binding
                 this.openAlertDialog.Enabled = true;
 
                 if (n.DialogResult == AlertDialog.BUTTON_POSITIVE)
                 {
-                    //对话框Yes按钮被按下
+                    // The YES button of the dialog box is pressed
                     Debug.LogFormat("Click: Yes");
                 }
                 else if (n.DialogResult == AlertDialog.BUTTON_NEGATIVE)
                 {
-                    //对话框No按钮被按下
+                    // The NO button of the dialog box is pressed
                     Debug.LogFormat("Click: No");
                 }
             };
 
-            //交互请求向View层OnOpenAlert函数发送通知
+            // The interactive request sends a notification
+            // to the View layer onOpenAlert function
             this.alertDialogRequest.Raise(notification, callback);
         }
     }
@@ -2982,84 +3045,92 @@ UGUI虽然为我们提供了丰富的UI控件库，但是在某些时候，仍�
             InteractionExampleViewModel viewModel = new InteractionExampleViewModel();
             this.SetDataContext(viewModel);
 
-            //创建一个bindingSet
+            // create a bindingSet
             BindingSet<InteractionExample, InteractionExampleViewModel> bindingSet;
             bindingSet = this.CreateBindingSet<InteractionExample, InteractionExampleViewModel>();
 
-            //绑定本视图的OnOpenAlert函数到视图模型的交互请求AlertDialogRequest，当交互请求触发时，自动调用OnOpenAlert函数
+            // Bind the onOpenAlert function of this view to the interactive
+            // request AlertDialogRequest of the viewmodel.
+            // When the interactive request is triggered,
+            // the onOpenAlert function will be called automatically
+
             bindingSet.Bind().For(v => this.OnOpenAlert(null, null)).To(vm => vm.AlertDialogRequest);
 
-            //绑定按钮的onClick事件到视图模型的OpenAlertDialog命令上
+            // Bind the onClick event of the button
+            // to the OpenAlertDialog command in the viewmodel
             bindingSet.Bind(this.openAlert).For(v => v.onClick).To(vm => vm.OpenAlertDialog);
 
             bindingSet.Build();
         }
 
-        //创建和打开对话框的函数，通过交互请求触发
+        // Functions that create and open dialogs, triggered by interactive requests
         private void OnOpenAlert(object sender, InteractionEventArgs args)
         {
-            //收到视图模型层交互请求alertDialogRequest发来的通知
+            // Receive notification from AlertDialogRequest for viewmodel layer interaction
 
-            //得到通知数据
+            // Get notification data
             DialogNotification notification = args.Context as DialogNotification;
 
-            //得到AlertDialog窗口关闭时的回调函数
+            // Gets the callback function when the AlertDialog window is closed
             var callback = args.Callback;
 
             if (notification == null)
                 return;
 
-            //创建一个对话窗
+            // Create a dialog window
             AlertDialog.ShowMessage(notification.Message, notification.Title, notification.ConfirmButtonText,
                 null,
                 notification.CancelButtonText,
                 notification.CanceledOnTouchOutside,
                 (result) =>
                 {
-                    //将对话窗按钮事件响应结果赋值到notification，传递到视图模型层使用
+                    // Assign the result of the dialog button event response to
+                    // the Notification and pass it to the viewmodel layer for use
                     notification.DialogResult = result;
 
-                    //对话窗关闭时，调用交互请求中设置的回调函数，通知视图模型层处理后续逻辑
+                    // When the dialog window closes, the callback function
+                    // set in the interaction request is invoked to inform
+                    // the viewmodel layer to process the subsequent logic
                     if (callback != null)
                         callback();
                 });
         }
     }
 
-请查看示例 Interaction Tutorials.unity
+For more examples, see the Interaction Tutorials.unity
 
-#### 交互行为(InteractionAction)
+#### Interaction Action
 
-InteractionAction配合InteractionRequest配对使用，由交互请求发起交互申请，由交互行为来完成交互的任务，它是对上一节中视图方法绑定到交互请求的一个扩展，通常来说使用方法绑定交互请求就可以了，但是针对一些通用的功能，比如请求开启或者关闭一个Loading窗可以用InteractionAction来实现，以方便代码重用，在不同的视图中，只需要创建一个LoadingInteractionAction实例就可以完成Loading窗的开启功能。下面请看开启Loading的示例
+InteractionAction is used in conjunction with InteractionRequest. An interaction request is initiated by an interaction request. The interaction task is used to complete the interaction task. It is an extension of the view method binding to the interaction request in the previous section. Generally speaking, using method binding to an interaction request Yes, but for some common functions, such as requesting to open or close a Loading window, you can use InteractionAction to facilitate code reuse. In different views, you only need to create a LoadingInteractionAction instance to complete the opening function of the Loading window. See the example below to enable Loading
 
-    //在ViewModel中创建一个交互请求
+    // Create an interaction request in the ViewModel
     this.loadingRequest = new InteractionRequest<VisibilityNotification>();
 
-    //在ViewModel中创建一个显示Loading窗口的命令，通过命令调用交互请求打开一个Loading界面
+    // Create a command to display the Loading window in the ViewModel,
+    // and open a Loading interface through the command call interaction request
     this.ShowLoading = new SimpleCommand(() =>
     {
         VisibilityNotification notification = new VisibilityNotification(true);
         this.loadingRequest.Raise(notification);
     });
 
-
-    //在View中创建一个交互请求LoadingInteractionAction
+    // Create an interactive request LoadingInterActionAction in the View
     this.loadingInteractionAction = new LoadingInteractionAction();
 
-    //绑定InteractionAction到InteractionRequest
+    // Bind InteractionAction to InteractionRequest
     bindingSet.Bind().For(v => v.loadingInteractionAction).To(vm => vm.LoadingRequest);
 
-请查看示例 Interaction Tutorials.unity
+For more examples, see the Interaction Tutorials.unity
 
-#### 集合与列表视图的绑定
-在Unity3D游戏开发中，我们经常要使用到UGUI的ScrollRect控件，比如我们要展示一个装备列表，或者一个背包中的所有物品。那么我们可以使用数据绑定功能来自动更新列表中的内容吗，比如添加、删除、修改一个装备集合中的数据，装备列表视图会自动更新界面内容吗？ 答案是肯定的，使用ObservableList或者ObservableDictionary集合来存储装备信息，通过数据绑定集合到一个视图脚本上，就可以自动的更新装备列表的内容，只是这里的视图脚本需要我们自己实现，因为每个项目列表视图并不是标准化的，我无法提供一个通用的脚本来提供集合的绑定。
+#### Collection and list view binding
 
-下面的示例中我创建了一个ListView的视图脚本，使用它来动态更新一个装备列表的视图。
+In Unity3D game development, we often need to use UGUI's ScrollRect control. For example, we want to display a list of equipment, or all the items in a backpack. So can we use the data binding function to automatically update the content in the list, such as adding, deleting, and modifying data in a gear set, will the gear list view automatically update the interface content? The answer is yes. Use the ObservableList or ObservableDictionary collection to store equipment information. Through the data binding collection to a view script, you can automatically update the content of the equipment list, but the view script here needs to be implemented by ourselves because each item List views are not standardized, and I cannot provide a universal script to provide bindings to collections.
+
+In the following example, I created a ListView view script and used it to dynamically update the view of an equipment list.
 
 ![](images/Tutorials_ListView.png)
 
-
-首先我们创建一个ListView控件，通过这个控件来监听装备集合ObservableDictionary的改变，当集合中内容变化时，自动更新UGUI视图，向装备列表中添加、删除装备。
+First we create a ListView control, and use this control to listen for changes in the ObservableDictionary of the equipment collection. When the content in the collection changes, the UGUI view is automatically updated, and equipment is added to and removed from the equipment list.
 
     public class ListView : UIView
     {
@@ -3078,7 +3149,7 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
 
         public ItemClickedEvent OnSelectChanged = new ItemClickedEvent();
 
-        //装备集合，通过数据绑定赋值
+        // Equipment collection, assigned via data binding
         public ObservableList<ListItemViewModel> Items
         {
             get { return this.items; }
@@ -3100,7 +3171,8 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
         }
 
         /// <summary>
-        /// 监听装备集合的改变，自动更新装备列表界面
+        /// Monitor the change of equipment set
+        /// and update the equipment list interface automatically
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="eventArgs"></param>
@@ -3202,7 +3274,7 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
         }
     }
 
-然后创建一个装备列表的Item视图ListItemView，它负责将Item视图上的UGUI控件和装备的视图模型绑定，当装备的视图模型改变时，自动更新Item视图的内容。
+Then create an Item view ListItemView of the equipment list, which is responsible for binding the UGUI control on the Item view to the equipment's view model, and automatically update the content of the Item view when the equipment's view model changes.
 
     public class ListItemView : UIView
     {
@@ -3213,7 +3285,7 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
 
         protected override void Start()
         {
-            //绑定Item上的视图元素
+            // Bind the view element on the Item
             BindingSet<ListItemView, ListItemViewModel> bindingSet = this.CreateBindingSet<ListItemView, ListItemViewModel>();
             bindingSet.Bind(this.title).For(v => v.text).To(vm => vm.Title).OneWay();
             bindingSet.Bind(this.image).For(v => v.sprite).To(vm => vm.Icon).WithConversion("spriteConverter").OneWay();
@@ -3224,7 +3296,7 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
     }
 
 
-最后是ListView控件和ListItemView的视图模型代码如下。
+Finally, the view model code for the ListView control and ListItemView is as follows.
 
     public class ListViewViewModel : ViewModelBase
     {
@@ -3398,16 +3470,17 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
         }
     }
 
-请查看示例 ListView And Sprite Databinding Tutorials.unity
+For more examples, see the ListView And Sprite Databinding Tutorials.unity
 
-#### 数据绑定与异步加载精灵
-在前文的示例中，我有使用到精灵的绑定，只是它是提前加载到内存中的。在这里我将讲讲如何通过数据绑定来异步加载一个精灵。与上一节中集合绑定类似，通过一个视图脚本就可以轻松实现精灵的异步加载。下面我们来看示例。
+#### Data binding and asynchronous loading sprites
 
-点击图中的"Change Icon"按钮改变图标，图标的加载为异步加载的方式，有一个加载动画。
+In the previous example, I had a binding to a sprite, but it was loaded into memory ahead of time. Here I will talk about how to load a sprite asynchronously through data binding. Similar to collection binding in the previous section, asynchronous loading of sprites can be easily achieved with a view script. Let's look at an example.
+
+Click the "Change Icon" button in the figure to change the icon. The loading of the icon is asynchronous, and there is a loading animation.
 
 ![](images/Tutorials_SpriteUI.png)
 
-首先，我们实现一个精灵异步加载器，将它挂在需要异步加载精灵图片的Image控件上。
+First, we implement a sprite asynchronous loader and hang it on the Image control that needs to load sprite images asynchronously.
 
 ![](images/Tutorials_Sprite.png)
 
@@ -3456,7 +3529,8 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
         }
 
         /// <summary>
-        /// 异步加载精灵，为了效果明显，在加载器等待了一秒钟
+        /// Load the Sprite asynchronously,
+        /// wait a second in the loader for the effect to be obvious
         /// </summary>
         /// <returns></returns>
         IEnumerator LoadSprite()
@@ -3475,7 +3549,7 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
         }
     }
 
-然后创建示例界面的视图和视图模型代码如下
+Then create the view and view model code of the sample interface as follows.
 
     public class SpriteViewModel : ViewModelBase
     {
@@ -3523,86 +3597,90 @@ InteractionAction配合InteractionRequest配对使用，由交互请求发起交
         }
     }
 
-请查看示例 Databinding for Asynchronous Loading Sprites Tutorials.unity
+For more examples, see the Databinding for Asynchronous Loading Sprites Tutorials.unity
+
+<div style="page-break-after: always;"></div>
 
 ## Lua
 
-### 模块与继承
-利用lua的原表继承，在lua开发中模拟了类(模块)和继承的概念，通过System模块的class函数，可以定义模块、继承模块，继承C#类，扩展C#实例，以面向对象的思路编写lua代码。
+### Modules and inheritance
 
-通过下面的代码示例，我们来看看如何定义模块和继承模块
+Using Lua's original table inheritance, the concepts of classes (modules) and inheritance are simulated in Lua development. Through the class function of the System module, you can define modules, inherit modules, inherit C # classes, extend C # instances, and write with object-oriented thinking. lua code.
 
-    -- 定义一个名为 Animal 的基类
+With the following code example, let's see how to define modules and inherit modules.
+
+    -- Define a base class called Animal
     local Animal = class("Animal")
 
-    -- Animal类的构造函数，通过Animal()来创建Animal类的实例，同时会调用这个构造函数
+    -- Creates an instance of Animal from Animal(), and calls this constructor
     function Animal:ctor(...)
     end
 
-    -- 为Animal定义一个walk()的方法
+    -- Define a walk() method for Animal
     function Animal:walk()
         print("animal walk")
     end
 
-    -- 为Animal定义一个run()方法
+    -- Define a run() method for Animal
     function Animal:run()
         print("animal run")
     end
 
-    -- 定义一个名为Cat的类，它继承了Animal类
+    -- Define a class named Cat that inherits from the Animal class
     local Cat = class("Cat",Animal)
 
-    -- Cat类的构造函数
+    -- The constructor of the Cat class
     function Cat:ctor()
-        -- 重载了构造函数，会覆盖父类构造函数，通过如下显示的调用父类构造函数
+        -- When the constructor is overloaded,
+        -- the superclass constructor is overridden and called as shown below
         Cat.super.ctor(self)
         self.age = 5
     end
 
-Lua除了可以继承模块，也可以继承C#的类，当然也包括静态类。要在lua继承一个非静态的C#类，那么这个类必须要能通过new关键字来实例化，或者提供了别的实例化函数。比如MonoBehaviour脚本类，无法通过new关键字来实例化，是无法在lua中继承的。在class函数中，第一个参数是类名，第二个参数必须是C#类或者是C#类的实例化函数。我们可以在Lua脚本中重写父类的函数，也可以在Lua中调用父类的函数，可以使用M.super 或者M.base(self) 获得父类，调用父类的函数，推荐使用M.super 访问父类函数，看如下代码。
+In addition to Lua, modules can also inherit C # classes, and of course static classes. To inherit a non-static C # class in Lua, this class must be able to be instantiated by the new keyword or provide other instantiation functions. For example, the MonoBehaviour script class cannot be instantiated by the new keyword and cannot be inherited in Lua. In the class function, the first parameter is the class name, and the second parameter must be a C # class or an instantiated function of the C # class. We can rewrite the function of the parent class in Lua script, or call the function of the parent class in Lua, see the following code.
 
-**注意：调用父类函数必须使用模块名调用，不要使用self调用**
+**Note: The function of the parent class must be called using the module name, not self**
 
-    M.super.Get(self,name,cascade) --正确
-    M.base(self).Get(self,name,cascade) --正确
+    M.super.Get(self,name,cascade) --correct
 
-    self.super.Get(self,name,cascade) --错误
-    self:base().Get(self,name,cascade) --错误
+    self.super.Get(self,name,cascade) --wrong
 
-    M.super:Get(name,cascade) --错误
-    M.base(self):Get(name,cascade) --错误
+    M.super:Get(name,cascade) --wrong
 
-Lua继承C#类Loxodon.Framework.Contexts.Context，新增GetName()函数，重写Context.Get(string name,bool cascade)函数。
+Lua inherits C # class Loxodon.Framework.Contexts.Context, adds GetName () function, and overrides Context.Get (string name, bool cascade) function.
 
-    -- 定义一个继承C#类Context的模块，推荐模块的变量名默认都使用M
+    -- Define a module that extends from C# class Context.
+    -- It is recommended that the variable names of modules be M by default
     local M = class("LuaContext",CS.Loxodon.Framework.Contexts.Context)
 
-    -- 新增一个函数
+    -- Add a new function
     function M:GetName()
 
-        --代码省略
+        -- The code is omitted
 
     end
 
-    -- 重写父类的函数，调用父类的函数
+    -- Overrides the functions of the parent class and calls the functions of the parent class
+
     function M:Get(name,cascade)    
-        -- 调用父类的函数
+        -- Call the function of the parent class
         local ret = M.super.Get(self,name,cascade)
         if ret then return ret end
 
-        --代码省略
+        -- The code is omitted
 
     end
 
     return M
 
-MonoBehaviour脚本无法被继承，但是它的实例可以被lua扩展，使用class函数，我们可以为它添加新的属性和方法，与C#类继承不同，class第二个参数是一个C#类的实例。请看lua示例中，C#脚本LuaLauncher的扩展代码。
+A MonoBehaviour script cannot be inherited, but its instance can be extended by Lua. Using the class function, we can add new properties and methods to it. Unlike C # class inheritance, the second parameter of class is an instance of a C # class. Look at the Lua example, the C # script LuaLauncher extension code.
 
-"target"对象是在C#脚本LuaLauncher中，在初始化lua脚本环境时将自己的实例注入到lua环境的，在本框架所有的扩展脚本中，统一使用"target"的变量名,请在游戏逻辑开发中遵循这一规则。
+The "target" object is in the C # script LuaLauncher. When initializing the lua script environment, it injects its own instance into the lua environment. In all extension scripts of this framework, the "target" variable name is used uniformly. Follow this rule.
 
-**注意 Lua继承一个C#类或者Lua扩展了MonoBehaviour实例之后，在Lua运行时中，C#实例和Lua模块对应的实例是同一个对象，你拿到了MonoBehaviour的实例对象，不但可以访问所有MonoBehaviour中的函数和属性，同时也可以访问Lua脚本中扩展的函数和属性**
+Attention
+After Lua inherit a C# class or Lua expandes the MonoBehaviour instance, C# examples and Lua module corresponding examples are the same object in Lua runtime. You got the MonoBehaviour instance objects, not only have access to all functions and attributes of MonoBehaviour, at the same time can also visit the Lua script extension functions and attributes
 
-C#代码，LuaLauncher脚本中初始化lua执行环境的部分。
+C# code, part of LuaLauncher script to initialize lua execution environment.
 
     var luaEnv = LuaEnvironment.LuaEnv;
     scriptEnv = luaEnv.NewTable();
@@ -3612,7 +3690,7 @@ C#代码，LuaLauncher脚本中初始化lua执行环境的部分。
     scriptEnv.SetMetaTable(meta);
     meta.Dispose();
 
-    //将this注入到lua环境表中，这里请统一使用target变量名
+    // Inject this into the Lua environment table, using the unify target variable name
     scriptEnv.Set("target", this);
 
     string scriptText = "";
@@ -3635,61 +3713,69 @@ C#代码，LuaLauncher脚本中初始化lua执行环境的部分。
     onStart = metatable.Get<Action<MonoBehaviour>>("start");
     onDestroy = metatable.Get<Action<MonoBehaviour>>("destroy");
 
-通过lua扩展LuaLauncher脚本的功能，awake、enable、disable、start、destroy函数都可以在lua中实现，在C#中调用。
+Extend LuaLauncher script function through lua, awake, enable, disable, start, destroy functions can all be implemented in lua and called in C #.
 
     require("framework.System")
 
     local WindowContainer = CS.Loxodon.Framework.Views.WindowContainer
     local Context = CS.Loxodon.Framework.Contexts.Context
     ---
-    --Launcher 模块，参数target是约定的，请不要修改。
+    --Launcher module, the target parameter is agreed, please do not change.
     --@module Launcher
     local M=class("Launcher",target)
 
     function M:start()
-        -- 获得应用上下文，一个游戏建议创建应用上下文和玩家上下文。
-        -- 全局的服务都放入应用上下文中，如账号服务，网络组件，配置服务等基础组件和服务
-        -- 只与某个玩家相关的如背包服务、装备服务、角色服务都放入玩家上下文，当登出游戏可以统一释放
+        -- To get an application context,
+        -- one game suggests creating an application context and a player context.
+        -- Global services are placed in the application context,
+        -- such as account services, network components, configuration services,
+        -- and other basic components and services
+        -- Items that are only relevant to a player, such as knapsack services,
+        -- equipment services, and character services, are placed in the player's context
+        -- and can be released when logged out of the game
         local context = Context.GetApplicationContext()
 
-        -- 从应用上下文获得一个视图定位器
+        -- Get a view locator from the application context
         local locator = context:GetService("IUIViewLocator")
 
-        -- 创建一个名为MAIN的窗口容器
+        -- Create a window container named MAIN
         local winContainer = WindowContainer.Create("MAIN")
 
-        -- 通过视图定位器，加载一个启动窗口视图
+        -- Load a startup window view through the view locator
         local window = locator:LoadWindow(winContainer, "LuaUI/Startup/Startup")
 
-        --创建窗口
+        -- Create a window
         window:Create()
 
-        --显示窗口，返回一个transition对象，窗口显示一般会有窗口动画，所以是一个持续过程的操作
+        -- display window returns a Transition object.
+        -- Window displays are usually animated Windows, so they are an ongoing process
         local transition = window:Show()
 
-        --监听显示窗口过程的窗口状态
+        -- Listens the window state of the display window procedure
         transition:OnStateChanged(function(w,state) print("Window:"..w.Name.." State:"..state:ToString()) end)
 
-        --监听窗口显示完成事件        
+        -- The listening window displays completion events       
         transition:OnFinish(function() print("OnFinished")  end)
     end
 
     return M
 
-### Lua的ObserableObject
-Lua的Table要满足MVVM数据绑定的要求，在属性改变时能够触发属性修改的通知，那么就必须继承ObserableObject对象。它与C#的ObserableObject功能类似，只是为了适应Lua开发，用Lua语言重新实现的一个版本。在Lua中定义的视图模型和子视图模型，都必须继承这个类。下面请看示例
+### Lua's ObserableObject
+
+To meet the requirements of MVVM data binding, Lua's Table can trigger the notification of property modification when the property changes, then it must inherit ObserableObject. It is similar to the ObserableObject function of C #, but it is a version reimplemented in Lua language to adapt to Lua development. The view model and subview model defined in Lua must inherit this class. See example below.
 
     require("framework.System")
 
     local ObservableObject = require("framework.ObservableObject")
 
     ---
-    --创建一个Account视图模型
+    --Create an Account view model
     --@module AccountViewModel
     local M = class("AccountViewModel",ObservableObject)
 
     function M:ctor(t)
-        --执行父类ObservableObject的构造函数，这个重要，否则无法监听数据改变
+        --Execute the constructor of the parent observableObject.
+        --This is important, otherwise you cannot listen for data changes
         M.base(self).ctor(self)
 
         self.id = 0
@@ -3706,56 +3792,63 @@ Lua的Table要满足MVVM数据绑定的要求，在属性改变时能够触发�
 
     return M
 
-### Lua中使用Unity的协程
-XLua为我们提供了一个在lua中创建迭代器(IEnumerator)的函数util.cs_generator()。通过这个函数的可以将一个lua方法包装成一个C#的IEnumerator，然后在C#中放入协程执行。
+### Coroutines in Lua using Unity
 
-下面的doLoad函数模拟了一个加载任务，执行了一个从1到50的循环，利用lua协程的yield方法，每个次循环睡眠0.1秒。
+XLua provides us with a function util.cs_generator () that creates an iterator (IEnumerator) in lua. Through this function, a lua method can be wrapped into a C # IEnumerator, and then a coroutine is executed in C#.
+
+The following doLoad function simulates a loading task, executes a loop from 1 to 50, uses the lua coroutine yield method, and sleeps for 0.1 seconds each time.
 
     ---
-    -- 模拟一个加载任务
+    --Simulate a load task
     function M:doLoad(promise)
         print("task start")
 
         for i = 1, 50 do
-            --如果有取消请求，即调用了ProgressResult的Cancel()函数，则终止任务
+            --If there is a Cancel request, that is, the function Cancel() of progressResult is called, then the task is terminated
             if promise.IsCancellationRequested then
                 break
             end
 
-            promise:UpdateProgress(i/50) --更新任务进度        
+            promise:UpdateProgress(i/50) --Update task progress        
 
-            --这里coroutine.yield中可以不传入参数，则表示是每帧执行一次，
-            --也可以传入所有继承了YieldInstruction的参数，如:UnityEngine.WaitForSeconds(0.1)
-            --还可以传入一个IEnumerator对象，如：AsyncResult.WaitForDone()
-            coroutine.yield(CS.UnityEngine.WaitForSeconds(0.1))--等待0.1秒
+            --You can input no parameter in the coroutine.yield,
+            --which means that it is executed once per frame.
+            --You can also input all inherited YieldInstruction parameters,
+            --such as: UnityEngine. WaitForSeconds (0.1);
+            --You can also input an IEnumerator object, such as AsyncResult.WaitForDone()
+            coroutine.yield(CS.UnityEngine.WaitForSeconds(0.1))--wait 0.1 second
         end    
         promise:UpdateProgress(1)
-        promise:SetResult()    --设置任务执行完成
+        promise:SetResult()    --Set the task to be completed
         print("task end")
     end
 
-使用XLua的函数util.cs_generator将doLoad包装成IEnumerator放入Executors.RunOnCoroutineNoReturn中执行。
+Use XLua's function util.cs_generator to wrap doLoad into an IEnumerator and execute it in Executors.RunOnCoroutineNoReturn.
 
     local Executors = require("framework.Executors")
 
     local result = ProgressResult(true)
     Executors.RunOnCoroutineNoReturn(util.cs_generator(function() self:doLoad(result) end))
 
-在Lua中，继承C#的Executors类，扩展了两个函数RunLuaOnCoroutine和RunLuaOnCoroutineNoReturn，通过它们可以将Lua函数自动包装成一个IEnumerator放入Unity3D的协程中执行。
+In Lua, the C # Executors class is extended, and two functions RunLuaOnCoroutine and RunLuaOnCoroutineNoReturn are extended. Through them, Lua functions can be automatically wrapped into an IEnumerator and executed in the coroutine of Unity3D.
 
     local Executors = require("framework.Executors")
 
-    --前一个示例中，我们也可以如下方式执行doLoad函数
+    --In the previous example, we could also execute the DOLOAD function as follows
     local result = ProgressResult(true)
     Executors.RunLuaOnCoroutineNoReturn(function(r) self:doLoad(r) end,result)
 
-    --或者使用下面方式执行，它与前面的方式是等价的，self.doLoad 是需要执行的函数，self和result是doLoad函数的参数
-    --Executors.RunLuaOnCoroutineNoReturn(self.doLoad,self,result)
+    --or use the below method, it's equal to the above method.
+    --Self.doLoad is the function that needs to be executed.
+    --Self and result are the arguments to the doLoad function
+    Executors.RunLuaOnCoroutineNoReturn(self.doLoad,self,result)
     return result
 
-以闭包的方式定义、执行一个协程函数。
+Define and execute a coroutine function as a closure.
 
-    --执行一个协程并且返回一个IAsyncResult。传入一个过期时间duration（单位秒），执行duration秒后协程退出
+    --Executes a coroutine and returns an IAsyncResult.
+    --An expiration time, duration (in seconds) is passed, and the coroutine exits after duration is executed
+
 	return Executors.RunLuaOnCoroutine(function(duration)
 			local wait = CS.UnityEngine.WaitForSeconds(0.05)
 			local startTime = Time.realtimeSinceStartup
@@ -3764,64 +3857,65 @@ XLua为我们提供了一个在lua中创建迭代器(IEnumerator)的函数util.c
 			end
 		end,duration)
 
-关于Lua协程更多的信息，请看framework.Executors和示例 LoxodonFramework/Lua/Examples/Coroutine Tutorials
+For more information about Lua coroutines, see framework.Executors and examples LoxodonFramework/Lua/Examples/Coroutine Tutorials.
 
-### Lua中使用日志系统
-框架提供了一个Lua版本的日志系统，底层仍然是使用Loxodon.Log.ILog来提供服务，但是在Lua中对函数重新封装。它支持DEBUG、INFO、WARN、ERROR、FATAL多个级别，可以在代码或者配置文件中（如果使用log4net）设置日志打印的级别。同时它还支持显示日志所在的文件路径和行号，方便代码调试。
+### Using the logging system in Lua
 
-    --如果使用默认的日志工厂，可以如下设置日志打印的级别
-    --如果使用log4net，请在log4net配置文件中设置日志打印的级别
+The framework provides a Lua version of the logging system. The underlying layer still uses Loxodon.Log.ILog to provide services, but functions are repackaged in Lua. It supports multiple levels of DEBUG, INFO, WARN, ERROR, and FATAL. The level of log printing can be set in the code or configuration file (if log4net is used). At the same time, it also supports displaying the file path and line number of the log, which is convenient for code debugging.
+
+    --If you use the default log factory, you can set the printing log level as follows
+    --If you use Log4Net, you can set the printing log level in the Log4Net configuration file
     CS.Loxodon.Log.LogManager.Default.Level = CS.Loxodon.Log.Level.INFO
 
-    --初始化日志系统
+    --Initialize the logging system
     local logger = require("framework.Logger").GetLogger()
 
-    --打印日志
+    --printing log
     logger:debug("This is a test.")
     logger:info("This is a test.")
 
-### Lua 预编译工具
+### Lua precompiled tools
 
-使用Lua预编译工具可以将Lua脚本预编译为字节码文件，并且可以选择是否加密该文件。Lua官方的luac命令编译的字节码分64位和32位，如果想编译64位和32位兼容的字节码，请参考XLua的官方文件，有关通用字节码编译的部分[《通用字节码》](https://github.com/Tencent/xLua/blob/master/Assets/XLua/Doc/compatible_bytecode.md)。
+Lua precompilation tools can be used to precompile Lua scripts into bytecode files, and you can choose whether to encrypt the file. Lua official luac command compiled byte code points 64 and 32, if you want to compile 64-bit and 32-bit compatible bytecode, please refer XLua official documents, relating to common bytecode compiler part ["universal bytes Code"](https://github.com/Tencent/xLua/blob/master/Assets/XLua/Doc/compatible_bytecode.md).
 
 ![](images/LuaPrecompileWizard.png)
 
+- Bin:luac command path. If you want to compile 64-bit, 32-bit, or compatible bytecode, select the corresponding luac command.
+- Output：The directory where the compiled bytecode files are stored. You can select one of the directories under Assets and package them into an AssetBundle, or you can select a directory under StreamingAssets and load it directly from the StreamingAssets folder. The extension of pre-compiled bytecode files can be ".luac" or ".bytes", or other extensions can be customized.
+- Src：the root directory of lua source code, supports multiple source code directories. The source code file extension must be ".lua" or ".lua.txt".
+- Encryption：Encryption function, which supports AES encryption by default, or you can extend the new encryption method yourself. The panel of the encryption part is dynamic, and the new encryption method is extended, and it will be automatically displayed in the interface of the tool.
+- Apply：Save settings
+- Precompile：Precompile Lua scripts
 
-- Bin:luac命令的路径，如果要编译64位或者32位或者两者相兼容的字节码，请选择对应的luac命令。
-- Output：编译后的字节码文件的存储目录。可以选择Assets下面的某个目录，统一打包为一个AssetBundle，也可以选择StreamingAssets下的某个目录，直接从StreamingAssets文件夹中加载。预编译后的字节码文件的扩展名可以选择".luac"或者".bytes"，也可以自定义其他的扩展名。
-- Src：lua源代码的根目录，支持多个源代码目录。源代码文件扩展名必须是".lua"或者".lua.txt"。
-- Encryption：加密功能，默认支持AES加密方式，也可以自己扩展新的加密方式，加密部分的面板是动态的，扩展了新的加密方式，会自动显示在工具的界面中。
-- Apply：保存设置
-- Precompile：预编译Lua脚本
+#### Lua loader
 
-#### Lua加载器
+- FileLoader
 
-- FileLoader 文件加载
+    File loader, supports loading Lua scripts or Lua bytecode files from local folders, and also supports loading files from Android apk or obb, so if your lua source code or bytecode files are stored in the StreamingAssets folder , Can also load correctly on the Android platform.
 
-    文件加载器，支持从本地文件夹加载Lua脚本或者Lua字节码文件，同时也支持从Android的apk或者obb中加载文件，所以如果你的lua源代码或者字节码文件存放在StreamingAssets文件夹中，在Android平台也能够正确加载。
+- AssetBundleLoader
 
-- AssetBundleLoader 加载器
+    Support loading lua scripts or bytecodes from AssetBundle. Generally speaking, it is recommended to put all lua bytecodes in the same AssetBundle, load them into memory when the game starts, configure AssetBundleLoader loader, and load from this AssetBundle first lua code.
 
-    支持从AssetBundle中加载lua脚本或者字节码，一般来说建议将所有的lua字节码都放在同一个AssetBundle中，在游戏启动时加载到内存，配置AssetBundleLoader加载器，优先从这个AssetBundle中加载lua代码。
+- DecodableLoader
 
-- DecodableLoader 可解码的加载器
+    Decodeable loader, which works with file loader or AssetBundle loader to decrypt binary data.
 
-    可解码的加载器，它配合文件加载器或者AssetBundle加载器一起使用，对二进制数据进行解密。
+#### Example
 
-#### 示例
+In the following example, in Editor mode, a Lua file with the extension ".lua.txt" or ".lua" is loaded from the "Assets/LuaScripts/" directory via FileLoader. In the real machine mode, load the lua bytecode file from the Application.persistentDataPath + "/LuaScripts/" directory through FileLoader. If it is not found, search the Application.streamingAssetsPath + "/LuaScripts/" directory and use the DecodableLoader loader to decrypt it.
 
-在下面的示例中，在Editor模式，通过FileLoader从Assets/LuaScripts/目录中加载扩展名为".lua.txt"或者".lua"的lua文件。在真机模式，则通过FileLoader从Application.persistentDataPath + "/LuaScripts/"目录加载lua字节码文件，如果没有找到则搜索Application.streamingAssetsPath + "/LuaScripts/"目录，并且使用DecodableLoader加载器进行解密。
-
-**在LuaEnv中可以添加多个加载器，后加入的加载器优先级高于先加入的加载器。**
+**Multiple loaders can be added in LuaEnv. Loaders added later take precedence over those added first.**
 
     var luaEnv = LuaEnvironment.LuaEnv;
 
     #if UNITY_EDITOR
-        //开发模式，从本地目录加载lua源码
+        //Development mode to load Lua source code from a local directory
         luaEnv.AddLoader(new FileLoader(Application.dataPath + "/LuaScripts/", ".lua"));
         luaEnv.AddLoader(new FileLoader(Application.dataPath + "/LuaScripts/", ".lua.txt"));
     #else
-        //真机模式，从persistentDataPath或者streamingAssetsPath目录加载lua的bytecode.
+        //True machine mode to load Lua's bytecode from the PersistentDataPath
+        //or StreamingAssetsPath directory.
         var key = Encoding.ASCII.GetBytes("E4YZgiGQ0aqe5LEJ");
         var iv = Encoding.ASCII.GetBytes("5Hh2390dQlVh0AqC");
         var decryptor = new RijndaelCryptograph(128,key, iv);
@@ -3833,13 +3927,13 @@ XLua为我们提供了一个在lua中创建迭代器(IEnumerator)的函数util.c
         luaEnv.AddLoader(new DecodableLoader(loader2, decryptor));
     #endif
 
-#### 扩展其他加密方式
+#### Expand other encryption way
 
-继承Loxodon.Framework.Security.Cryptography.IDecryptor和Loxodon.Framework.Security.Cryptography.IEncryptor接口创建加密解密器，具体实现可以参考RijndaelCryptograph类的源代码。
+Inherit the Loxodon.Framework.Security.Cryptography.IDecryptor and Loxodon.Framework.Security.Cryptography.IEncryptor interfaces to create a cryptographic decryptor. For specific implementation, refer to the source code of the RijndaelCryptograph class.
 
-继承Loxodon.Framework.XLua.Editors.EncryptorFactory类可以为新的加密器创建一个工厂类，将加密需要的参数作为类的成员变量定义在类中，并标识字段为可序列化，即添加"SerializeField"属性。，这样预编译工具可以自动搜索到这个类，并为它创建一个编辑界面。具体实现请参考RijndaelCryptographFactory类。
+Extending the Loxodon.Framework.XLua.Editors.EncryptorFactory class can create a factory class for the new encryptor, define the parameters required for encryption as class member variables in the class, and identify the field as serializable, that is, add "SerializeField" Attributes. So that the pre-compilation tool can automatically search for this class and create an editing interface for it. For specific implementation, please refer to the RijndaelCryptographFactory class.
 
-比如添加如下代码，则可以在编辑界面看到如图中所示的界面
+For example, if you add the following code, you can see the interface as shown in the editing interface.
 
     public class ExampleCryptographFactory : EncryptorFactory
     {
@@ -3859,80 +3953,79 @@ XLua为我们提供了一个在lua中创建迭代器(IEnumerator)的函数util.c
 
 ![](images/LuaPrecompileWizard2.png)
 
-## 分层架构
 
-通常来说，为了降低项目开发中的复杂程度，将复杂的业务分解，分而治之，会采用分类、分层的解决的方式。从垂直方向来分，一个复杂的项目可以由多个子系统组成，一个子系统又可以由多个业务模块组成。从水平方向来分，按三层架构可以分为表现层、领域层和基础层，按四层架构可以分为表现层、应用层、领域层和基础层。一般来说要根据自己项目具体情况和复杂程度来选择。有关这方面的知识可以在网上查找有关文章或书籍，如果对DDD编程有兴趣的同学可以了解了解《领域驱动设计(DDD编程)》方面的知识，在这里不做过多阐述，这里只是结合我的MVVM框架，简单讲解一下一个游戏客户端项目应该如何分层。
+## Layered architecture
 
-**请参考我的项目示例 Examples 的目录结构**
+Generally speaking, in order to reduce the complexity of project development, the complex business is decomposed, divided and conquered, and a classification and layered solution will be adopted. Divided from the vertical direction, a complex project can be composed of multiple subsystems, and a subsystem can be composed of multiple business modules. From the horizontal direction, the three-tier architecture can be divided into the presentation layer, the domain layer, and the base layer, and the four-tier architecture can be divided into the presentation layer, the application layer, the domain layer, and the base layer. Generally speaking, you should choose according to the specific situation and complexity of your project. You can find related articles or books on the Internet. If you are interested in DDD programming, you can learn about the knowledge of "Domain Driven Design (DDD Programming)". I won't go into too much detail here, but I just combine it MVVM framework, briefly explain how a game client project should be layered.
 
-### 表现层(View)
+**Please refer to the directory structure of my project examples**
 
-表现层是负责向用户展示信息和接收用户输入的层。结合MVVM框架，可以分为视图层/控制层（类似Android的Activity类，视图和控制合并在一个类中）、视图模型层。
+The presentation layer is the layer responsible for presenting information to the user and receiving user input. Combined with the MVVM framework, it can be divided into view layer / control layer (similar to Android's Activity class, view and control are combined in one class), and view model layer.
 
-- View层
+### View
 
-  视图层一般包括窗口、视图脚本、UI控件、动画脚本、视图资源，以及其他的一些视图层辅助工具，比如视图定位器等。具体可以根据自己的项目情况来抽象和规划。
+  The view layer generally includes windows, view scripts, UI controls, animation scripts, view resources, and other view layer auxiliary tools, such as view locators. Specifically, you can abstract and plan according to your own project situation.
 
-  - 窗口/视图(Window、UIView等)
+  - Window/UIView
 
-    窗口和视图脚本控制所有视图的生命周期，比如子视图、子窗口的创建、销毁都应该写在这一层代码中。如果界面打开和关闭的逻辑是由ViewModel层中的函数来触发，那么请使用IDialogService或者交换请求发送事件到视图脚本中来执行。
+    Window and view scripts control the life cycle of all views, such as the creation and destruction of subviews and subwindows should be written in this layer of code. If the logic of opening and closing the interface is triggered by functions in the ViewModel layer, then use IDialogService or exchange requests to send events to the view script for execution.
 
-  - UI控件(UGUI控件或者自定义控件)
+  - UI controls (UGUI controls or custom controls)
 
-    UI控件层，自定义的UI控件都应该写在这一层，并且强烈建议UI功能控件化，比如列表、对话框、进度条、Grid、Menu等等都应该写成通用的UI控件。
+    UI control layer, custom UI controls should be written in this layer, and it is strongly recommended that UI functions be controlled, such as lists, dialog boxes, progress bars, Grid, Menu, etc. should be written as universal UI controls.
 
-  - 动画脚本(Animation)
+  - Animation
 
-    UI动画层，比如可以使用DoTween写成各种窗口动画或者界面动画，直接挂在UI的GameObject上使用，可以参考我的示例来写，如果是Window动画，请继承我的UIAnimation或者使用GenericUIAnimation来实现。
+    UI animation layer, for example, you can use DoTween to write various window animations or interface animations, and directly hang them on the UI GameObject. You can refer to my example to write. If it is a window animation, please inherit my UIAnimation or use GenericUIAnimation to implement.
 
-  - 视图定位器(IUIViewLocator)
+  - View locator(IUIViewLocator)
 
-    视图定位器，通过视图定位器从Resources中或者从AssetBundle中来加载视图模板。当然你可以可以参考我的UI视图定位器来写自己的3D视图定位器。
+    View locator, which uses the view locator to load view templates from Resources or from AssetBundle. Of course, you can refer to my UI view locator to write your own 3D view locator.
 
-  - 交互行为(InterationAction)
+  - Interation Action
 
-    交互行为，这是为了窗口和视图创建代码复用抽象出来的概念，将某些经常使用的界面创建代码封装为交互行为。
+    Interaction behavior. This is an abstraction for window and view creation code reuse. It encapsulates some frequently used interface creation code as interaction behavior.
 
-- ViewModel层
-  - 视图模型(ViewModel)
+- ViewModel
 
-    视图模型层包含所有的视图模型和子视图模型，Window和View的视图模型一般来说是一对一配对的，一个窗口必须有一个视图模型，一个窗口下的子视图，一般应该也有对应的子视图模型。但是纯粹的模型对象封装的子视图模型，比如UserInfoVM，可以是多个视图共享使用，并且当UserInfoVM属性改变，与其绑定的多个界面都会同时改变。
+    The view model layer contains all the view models and subview models. Generally, the view models of Window and View are paired one by one. A window must have a view model, and the subviews under a window should generally have corresponding subviews. model. However, pure view object-encapsulated subview models, such as UserInfoVM, can be shared by multiple views, and when the UserInfoVM property changes, multiple interfaces bound to it will change at the same time.
 
-    视图模型不允许依赖视图层的对象，但是视图层可以依赖视图模型，所以视图对视图模型的依赖是单向的。视图模型通过交互请求或者IDialogService创建或者销毁视图。
+    The view model is not allowed to depend on the objects of the view layer, but the view layer can depend on the view model, so the dependence of the view on the view model is one-way. The view model creates or destroys the view through an interactive request or IDialogService.
 
-    视图模型直接调用应用层Service来处理业务，视图模型可以注册事件到应用层的Service中，监听模型对象数据的改变。比如角色信息改变，那么角色服务应该触发角色信息改变的事件，视图模型层收到事件时更新角色信息视图模型对象中的值，触发所有UI界面的改变。
+    The view model directly calls the application layer Service to process the business. The view model can register events to the application layer Service to listen to changes in model object data. For example, if the role information changes, then the role service should trigger an event where the role information changes. When the view model layer receives the event, it updates the values in the role information view model object to trigger all UI interface changes.
 
-  - 视图模型定位器(IViewModelLocator)
+  - View model locator (IViewModelLocator)
 
-    视图模型定位器，通过它来管理被共享使用的子视图模型，或者通过它来保存窗口视图模型（比如窗口关闭但是视图模型不销毁，下次打开窗口时，可以通过它来恢复窗口状态）。这一层不是必须的，可以不要它，也可以使用别的方案替代它。
+    View model locator, which is used to manage the shared sub-view model, or to save the window view model (such as the window is closed but the view model is not destroyed, the next time you open the window, you can use it to restore the window state). This layer is not necessary, it can be omitted or replaced with another solution.
 
-### 应用层(Service)
+### Application layer (Service)
 
-应用层主要用来表达用户用例，协调不同领域对象之间的行为。如果采用DDD充血模型的设计思路，它只是很薄的一层，它作为表现层和领域层的桥梁存在，通过应用服务为表现层提供服务。如果采用传统的贫血模型的设计思路，它应该包含所有的业务逻辑的处理，在使用框架的同学中对DDD编程了解的不多，所以这里我建议采用传统的贫血模型的设计思路开发游戏。在我的项目示例中，它对应的是Services层。
+The application layer is mainly used to express user use cases and coordinate the behavior between objects in different domains. If the design concept of the DDD congestion model is adopted, it is only a very thin layer. It exists as a bridge between the presentation layer and the domain layer, and provides services for the presentation layer through application services. If the design idea of the traditional anemia model is adopted, it should include all the business logic processing. I don't know much about DDD programming among the students who use the framework, so here I recommend the design idea of the traditional anemia model to develop the game. In my project example, it corresponds to the Services layer.
 
-比如一个游戏项目可能包括角色服务、背包服务、装备服务、技能服务、聊天服务、道具服务等等，通过这些服务来管理角色信息、背包中的道具、用户的装备、用户学会的技能、聊天信息、聊天室信息等等。服务缓存这些信息，并且通过Load或者服务器推送来保证它们与服务器同步，当有消息更新时，触发事件，通知视图模型层更新。比如主界面上的各种红点（提示有新消息的那个状态）就可以通过各个服务的事件和视图模型上的红点状态来设计。
+For example, a game project may include character services, backpack services, equipment services, skill services, chat services, item services, and so on. These services are used to manage character information, items in the backpack, user equipment, user learned skills, chat information , Chat room information, and more. The service caches this information and ensures that they are synchronized with the server through Load or server push. When there is a message update, an event is triggered to notify the view model layer to update. For example, various red dots on the main interface (the state that prompts a new message) can be designed through the events of each service and the red dot status on the view model.
 
-### 领域层(Domain Model)
+### Domain Model
 
-领域层是负责业务逻辑表达、处理的层，是整个业务的核心。如果按DDD编程，领域层一般包含实体、值对象、领域服务、聚合、聚合根、仓储、工厂等概念，因为涉及的概念众多并且持久化需要配合CQRS + ES 模式，而且掌握起来有相当门槛，所以如果你对DDD不是非常了解，这里我并不推荐完全按DDD编程的思路来设计你的代码，而是采用贫血模型的思路，下面我只针对贫血模型要使用到的部分概念来作一个简单介绍。
+The domain layer is responsible for the expression and processing of business logic and is the core of the entire business. If you program according to DDD, the domain layer generally includes concepts such as entities, value objects, domain services, aggregation, aggregation roots, storage, and factories, because the concepts involved are numerous and persistence needs to be compatible with the CQRS + ES model, and there are considerable thresholds to master. So if you are not very familiar with DDD, I don't recommend designing your code completely according to the DDD programming idea, but adopt the idea of the anemia model. Below, I will only make a simple idea of some concepts to be used in the anemia model. Introduction.
 
-- 实体(Entity)
+- Entity
 
-  实体必须有唯一标识，比如游戏中的账号、角色、技能、装备、道具等对象，都属于实体对象。
+  Entities must have unique identifiers, such as objects such as account numbers, characters, skills, equipment, and props in the game, which are all entity objects.
 
-- 值对象(Value Object)
+- Value Object
 
-  值对象它用于描述领域的某个方面本身没有概念标识的对象，值对象和实体不同，它没有唯一标识，并且它的属性是不可变的，比如游戏的一些配表信息等。
+  The value object is used to describe an object in a certain aspect of the domain that does not have a conceptual identifier. The value object is different from the entity. It has no unique identifier and its attributes are immutable, such as some game table information.
 
-- 仓储(Repository)
+- Repository
 
-  仓储层负责实体对象的增删改查等功能，通过仓储层，你可以读取数据或者持久化数据。可以将数据保存在本地Json、xml中，也可以保存在SQLite中，或者通过网络保存在服务器中。
+  The warehousing layer is responsible for functions such as adding, deleting, modifying, and checking the entity objects. Through the warehousing layer, you can read data or persist data. The data can be saved in local Json, xml, SQLite, or on the server through the network.
 
-### 基础层(Infrastructure)
+### Infrastructure
 
-基础层包含框架、数据库访问组件、网络组件、Log组件、Protobuf组件、公共的辅助类和方法。
+The base layer contains the framework, database access components, network components, Log components, Protobuf components, public helper classes and methods.
 
-## 联系方式
-邮箱: [yangpc.china@gmail.com](mailto:yangpc.china@gmail.com)   
-网站: [https://vovgou.github.io/loxodon-framework/](https://vovgou.github.io/loxodon-framework/)  
-QQ群: 622321589 [![](images/qq_group.png)](https:////shang.qq.com/wpa/qunwpa?idkey=71c1e43c24900ee84aeffc76fb67c0bacddc3f62a516fe80eae6b9521f872c59)
+
+## Contact information
+Email: [yangpc.china@gmail.com](mailto:yangpc.china@gmail.com)   
+Website: [https://vovgou.github.io/loxodon-framework/](https://vovgou.github.io/loxodon-framework/)  
+QQ group: 622321589 [![](images/qq_group.png)](https:////shang.qq.com/wpa/qunwpa?idkey=71c1e43c24900ee84aeffc76fb67c0bacddc3f62a516fe80eae6b9521f872c59)
