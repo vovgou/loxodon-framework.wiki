@@ -11,7 +11,7 @@ puppeteer:
 
 *MVVM Framework for Unity (C# & XLua & ILRuntime)*
 
-[(中文版)](Home_CN.md)
+[(中文版)](https://github.com/vovgou/loxodon-framework/wiki/Home_CN)
 
 *Version 2.0.0*
 
